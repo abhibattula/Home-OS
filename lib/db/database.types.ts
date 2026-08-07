@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * HAND-AUTHORED to match migrations 0001–0006 — regenerate with
+ * HAND-AUTHORED to match migrations 0001–0007 — regenerate with
  * `supabase gen types typescript --local` once a local/hosted stack is
  * available and diff against this.
  * ============================================================================
@@ -12,12 +12,13 @@
  *     units, rooms, leases, lease_tenants, contractors (0004); documents,
  *     appliances, warranties, maintenance_schedules, expenses, tasks (0005);
  *     extraction_jobs (0006, which also adds the leases/warranties
- *     extraction_job_id foreign keys the earlier migrations deferred)
+ *     extraction_job_id foreign keys the earlier migrations deferred);
+ *     threads, thread_participants, messages, maintenance_requests (0007)
  *   - Functions: custom_access_token_hook (0003; private.* is not exposed,
  *     and trigger functions are not callable over the Data API)
  *   - Enums: all 13 enums from data-model.md (0001)
  *
- * Any change to supabase/migrations/000{1,2,3,4,5,6}_*.sql MUST be reflected
+ * Any change to supabase/migrations/000{1,2,3,4,5,6,7}_*.sql MUST be reflected
  * here. Tables are kept in the alphabetical order the generator emits.
  */
 
@@ -535,6 +536,118 @@ export type Database = {
           },
         ];
       };
+      maintenance_requests: {
+        Row: {
+          id: string;
+          property_id: string;
+          unit_id: string | null;
+          room_id: string | null;
+          created_by: string;
+          assigned_member_id: string | null;
+          assigned_contractor_id: string | null;
+          thread_id: string;
+          title: string;
+          description: string;
+          status: Database["public"]["Enums"]["request_status"];
+          priority: Database["public"]["Enums"]["priority"];
+          category: Database["public"]["Enums"]["request_category"];
+          ai_triage: Json | null;
+          photos: string[];
+          completed_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          property_id: string;
+          unit_id?: string | null;
+          room_id?: string | null;
+          created_by: string;
+          assigned_member_id?: string | null;
+          assigned_contractor_id?: string | null;
+          // Supplied by the ensure_maintenance_request_thread trigger when the
+          // caller omits it — which is every app-level insert (0007).
+          thread_id?: string;
+          title: string;
+          description?: string;
+          status?: Database["public"]["Enums"]["request_status"];
+          priority?: Database["public"]["Enums"]["priority"];
+          category?: Database["public"]["Enums"]["request_category"];
+          ai_triage?: Json | null;
+          photos?: string[];
+          completed_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          property_id?: string;
+          unit_id?: string | null;
+          room_id?: string | null;
+          created_by?: string;
+          assigned_member_id?: string | null;
+          assigned_contractor_id?: string | null;
+          thread_id?: string;
+          title?: string;
+          description?: string;
+          status?: Database["public"]["Enums"]["request_status"];
+          priority?: Database["public"]["Enums"]["priority"];
+          category?: Database["public"]["Enums"]["request_category"];
+          ai_triage?: Json | null;
+          photos?: string[];
+          completed_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_requests_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenance_requests_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenance_requests_room_id_fkey";
+            columns: ["room_id"];
+            isOneToOne: false;
+            referencedRelation: "rooms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenance_requests_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenance_requests_assigned_member_id_fkey";
+            columns: ["assigned_member_id"];
+            isOneToOne: false;
+            referencedRelation: "property_members";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenance_requests_assigned_contractor_id_fkey";
+            columns: ["assigned_contractor_id"];
+            isOneToOne: false;
+            referencedRelation: "contractors";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenance_requests_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "threads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       maintenance_schedules: {
         Row: {
           id: string;
@@ -579,6 +692,47 @@ export type Database = {
             columns: ["appliance_id"];
             isOneToOne: false;
             referencedRelation: "appliances";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      messages: {
+        Row: {
+          id: string;
+          thread_id: string;
+          sender_id: string;
+          body: string;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          thread_id: string;
+          sender_id: string;
+          body: string;
+          created_at?: string;
+        };
+        // No UPDATE or DELETE policy backs this table (0007) — a sent message
+        // is a record. The type is kept for the service role.
+        Update: {
+          id?: string;
+          thread_id?: string;
+          sender_id?: string;
+          body?: string;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "messages_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "threads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -823,6 +977,74 @@ export type Database = {
             columns: ["assigned_to"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      thread_participants: {
+        Row: {
+          thread_id: string;
+          user_id: string;
+          last_read_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          thread_id: string;
+          user_id: string;
+          last_read_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          thread_id?: string;
+          user_id?: string;
+          last_read_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "thread_participants_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "threads";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "thread_participants_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      threads: {
+        Row: {
+          id: string;
+          property_id: string;
+          kind: Database["public"]["Enums"]["thread_kind"];
+          title: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          property_id: string;
+          kind?: Database["public"]["Enums"]["thread_kind"];
+          title?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          property_id?: string;
+          kind?: Database["public"]["Enums"]["thread_kind"];
+          title?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "threads_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
             referencedColumns: ["id"];
           },
         ];

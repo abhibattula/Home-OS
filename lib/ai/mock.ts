@@ -10,9 +10,10 @@
  * of the sample would. tests/unit/ai-schemas.test.ts parses them against the
  * Zod schemas as its golden fixtures.
  *
- * STUB STATUS: the local types here hand-mirror contracts/ai-schemas.md rather
- * than being z.infer<> of lib/ai/schemas/* (the fixtures parse cleanly against
- * those today), and T052/T071 still owe triage + the scripted assistant model.
+ * STUB STATUS: the extraction types here hand-mirror contracts/ai-schemas.md
+ * rather than being z.infer<> of lib/ai/schemas/* (the fixtures parse cleanly
+ * against those today); the triage fixture below is typed from the schema, and
+ * T071 still owes the scripted assistant model.
  *
  * ⚠️ MOCK_LEASE_EXTRACTION and MOCK_WARRANTY_EXTRACTION are mirrored in
  *    supabase/functions/process-extraction-job/index.ts, which serves them
@@ -20,6 +21,7 @@
  *    tree, so the worker carries a copy — change both together, or a mocked
  *    upload and a mocked assertion will quietly disagree.
  */
+import type { TriageResult } from "@/lib/ai/schemas/triage";
 
 // ---------------------------------------------------------------------------
 // Shared wrapper (contracts/ai-schemas.md §Shared wrapper)
@@ -128,26 +130,12 @@ export const MOCK_WARRANTY_EXTRACTION: MockWarrantyExtraction = {
 // ---------------------------------------------------------------------------
 // TriageResult fixture (synchronous /api/ai/triage)
 // Keyed off description keywords per the mock contract ("leak" -> plumbing/high).
-// TODO(T052): route through the TriageResult Zod schema once it exists.
+// Typed from the schema, and parsed through it by lib/ai/triage.ts — a fixture
+// the contract would reject must fail the mocked run too, or AI_MOCK=1 stops
+// being evidence of anything.
 // ---------------------------------------------------------------------------
 
-export interface MockTriageResult {
-  category:
-    | "plumbing"
-    | "electrical"
-    | "hvac"
-    | "appliance"
-    | "structural"
-    | "pest"
-    | "landscaping"
-    | "safety"
-    | "other";
-  urgency: "emergency" | "high" | "medium" | "low";
-  likely_cause: string;
-  diy_feasible: boolean;
-  suggested_next_steps: string[];
-  questions_for_reporter: string[];
-}
+export type MockTriageResult = TriageResult;
 
 const TRIAGE_KEYWORDS: Array<{
   pattern: RegExp;
