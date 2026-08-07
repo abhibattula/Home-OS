@@ -113,3 +113,22 @@ export const documentUpdate = documentMetadata.partial().extend({ id: uuid });
 
 export type DocumentCreate = z.infer<typeof documentCreate>;
 export type DocumentUpdate = z.infer<typeof documentUpdate>;
+
+// ---------------------------------------------------------------------------
+// Ask-a-question (T047) — POST /api/documents/[id]/qa
+// ---------------------------------------------------------------------------
+
+/**
+ * The body of a Q&A request. The cap is a cost guard as much as a validation
+ * rule: the whole question is sent to the model on every ask, and an
+ * accidental paste of the document back into the box would pay for it twice.
+ */
+export const documentQuestion = z.object({
+  question: z
+    .string({ error: "Ask a question about this document." })
+    .trim()
+    .min(3, "Ask a question about this document.")
+    .max(500, "Keep questions under 500 characters."),
+});
+
+export type DocumentQuestion = z.infer<typeof documentQuestion>;

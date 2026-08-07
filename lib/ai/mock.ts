@@ -2,14 +2,17 @@
  * Mock plumbing stub (T017) — deterministic fixtures used whenever
  * `isAiMock()` (AI_MOCK=1) is true. No network, no keys.
  *
- * STUB STATUS: the shapes below hand-mirror contracts/ai-schemas.md. They are
- * placeholders until:
- *   - the local types here are replaced by z.infer<> of the Zod schemas that
- *     now live in lib/ai/schemas/ (T042 landed those; the fixtures parse
- *     cleanly against them today),
- *   - T048 aligns the extraction fixtures with the sample PDFs in
- *     supabase/seed/fixtures/,
- *   - T052/T071 wire triage + the scripted assistant mock model.
+ * The extraction fixtures are readings of real documents (T048): every quote
+ * below is a verbatim line-substring of supabase/seed/fixtures/sample-lease.pdf
+ * or sample-warranty.pdf, on the page named. The generator that writes those
+ * PDFs (supabase/seed/fixtures/generate-fixtures.mjs, `npm run fixtures`)
+ * asserts exactly that, so a mocked run tells the same story a real extraction
+ * of the sample would. tests/unit/ai-schemas.test.ts parses them against the
+ * Zod schemas as its golden fixtures.
+ *
+ * STUB STATUS: the local types here hand-mirror contracts/ai-schemas.md rather
+ * than being z.infer<> of lib/ai/schemas/* (the fixtures parse cleanly against
+ * those today), and T052/T071 still owe triage + the scripted assistant model.
  *
  * ⚠️ MOCK_LEASE_EXTRACTION and MOCK_WARRANTY_EXTRACTION are mirrored in
  *    supabase/functions/process-extraction-job/index.ts, which serves them
@@ -45,7 +48,7 @@ const cited = <T>(value: T, page: number, quote: string): Cited<T> => ({
 
 // ---------------------------------------------------------------------------
 // LeaseExtraction fixture (job_type 'lease_extraction')
-// TODO(T048): keep in lockstep with supabase/seed/fixtures/sample-lease.pdf.
+// Reads supabase/seed/fixtures/sample-lease.pdf — keep the two in lockstep.
 // ---------------------------------------------------------------------------
 
 export interface MockLeaseExtraction {
@@ -89,7 +92,7 @@ export const MOCK_LEASE_EXTRACTION: MockLeaseExtraction = {
 
 // ---------------------------------------------------------------------------
 // WarrantyExtraction fixture (job_type 'warranty_extraction')
-// TODO(T048): keep in lockstep with supabase/seed/fixtures/sample-warranty.pdf.
+// Reads supabase/seed/fixtures/sample-warranty.pdf — keep the two in lockstep.
 // ---------------------------------------------------------------------------
 
 export interface MockWarrantyExtraction {

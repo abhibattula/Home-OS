@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CircleAlert, FileText, ImageIcon, Users } from "lucide-react";
+import { CircleAlert, FileText, ImageIcon, Sparkles, Users } from "lucide-react";
 
 import { listDocuments } from "@/lib/db/documents";
+import { listJobsForProperty } from "@/lib/db/extraction";
 import { getMembershipForProperty, MANAGEMENT_ROLES } from "@/lib/db/memberships";
 import { createClient } from "@/lib/supabase/server";
 import { formatIsoDate } from "@/lib/utils/format";
@@ -58,7 +59,16 @@ export default async function PropertyDocumentsPage({
   }
 
   const property = membership.property;
-  const documents = await listDocuments(propertyId);
+  const [documents, jobs] = await Promise.all([
+    listDocuments(propertyId),
+    listJobsForProperty(propertyId),
+  ]);
+
+  // Newest read per document — the list only ever shows the current state.
+  const jobByDocument = new Map<string, (typeof jobs)[number]>();
+  for (const job of jobs) {
+    if (!jobByDocument.has(job.document_id)) jobByDocument.set(job.document_id, job);
+  }
 
   const counts = new Map<Enums<"doc_category">, number>();
   for (const document of documents) {
@@ -170,6 +180,7 @@ export default async function PropertyDocumentsPage({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((document) => {
             const pdf = isPdfMime(document.mime_type ?? "");
+            const job = jobByDocument.get(document.id);
             return (
               <Card key={document.id}>
                 <CardHeader>
@@ -210,6 +221,19 @@ export default async function PropertyDocumentsPage({
                     >
                       <Users data-icon="inline-start" />
                       Shared
+                    </Badge>
+                  ) : null}
+                  {job ? (
+                    <Badge
+                      variant={job.status === "failed" ? "destructive" : "outline"}
+                      render={<Link href={`${basePath}/${document.id}`} />}
+                    >
+                      <Sparkles data-icon="inline-start" />
+                      {job.status === "succeeded"
+                        ? "Read"
+                        : job.status === "failed"
+                          ? "Read failed"
+                          : "Reading…"}
                     </Badge>
                   ) : null}
                 </CardContent>

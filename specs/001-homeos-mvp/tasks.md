@@ -102,11 +102,11 @@
 - [x] T043 [P] [US3] Prompts: lib/ai/prompts/extraction.ts (pass-1 structured, pass-2 citation verification, doc summary)
 - [x] T044 [US3] Edge Function supabase/functions/process-extraction-job/index.ts (Deno + @anthropic-ai/sdk): download PDF → two-pass extraction → result/status/extracted_text writes → attempt/error handling; AI_MOCK fixture path
 - [x] T045 [US3] Job orchestration: server action createDocumentWithExtraction in lib/db/extraction.ts (insert document + queued job + fire-and-forget invoke), cron sweep step in app/api/cron/daily/route.ts (stuck >10min re-invoke, attempts ≤3)
-- [ ] T046 [US3] Review UI: app/(dashboard)/properties/[propertyId]/leases/[leaseId]/review/page.tsx — live status via postgres_changes, per-field value+confidence+quote, edit-before-accept, Accept server action copying to leases/warranties (+extraction_job_id stamp); Retry button on failed jobs
-- [ ] T047 [P] [US3] Doc summary + Q&A: POST app/api/documents/[id]/qa/route.ts (grounded in extracted_text/ai_summary; "not in document" contract), summary display + ask box in documents/[documentId]/page.tsx
-- [ ] T048 [P] [US3] Fixtures: supabase/seed/fixtures/sample-lease.pdf + sample-warranty.pdf + matching mock fixtures in lib/ai/mock.ts
-- [ ] T049 [P] [US3] Vitest: extraction schema parsing/rejection in tests/unit/ai-schemas.test.ts (golden fixtures; unparseable ⇒ failed, record untouched)
-- [ ] T050 [US3] Playwright tests/e2e/extraction.spec.ts (AI_MOCK): upload → queued→succeeded live → cited review → accept → lease fields populated
+- [x] T046 [US3] Review UI: app/(dashboard)/properties/[propertyId]/leases/[leaseId]/review/page.tsx — live status via postgres_changes, per-field value+confidence+quote, edit-before-accept, Accept server action copying to leases/warranties (+extraction_job_id stamp); Retry button on failed jobs
+- [x] T047 [P] [US3] Doc summary + Q&A: POST app/api/documents/[id]/qa/route.ts (grounded in extracted_text/ai_summary; "not in document" contract), summary display + ask box in documents/[documentId]/page.tsx
+- [x] T048 [P] [US3] Fixtures: supabase/seed/fixtures/sample-lease.pdf + sample-warranty.pdf + matching mock fixtures in lib/ai/mock.ts
+- [x] T049 [P] [US3] Vitest: extraction schema parsing/rejection in tests/unit/ai-schemas.test.ts (golden fixtures; unparseable ⇒ failed, record untouched)
+- [x] T050 [US3] Playwright tests/e2e/extraction.spec.ts (AI_MOCK): upload → queued→succeeded live → cited review → accept → lease fields populated
 
 **Checkpoint**: Lease PDF → cited review → accepted lease, demoable end-to-end
 

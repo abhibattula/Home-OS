@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, FileText, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, FileText, Pencil, Sparkles, Trash2 } from "lucide-react";
 
 import {
   deleteAppliance,
@@ -194,7 +194,21 @@ export default async function ApplianceDetailPage({
                 the one the chip above reports.
               </CardDescription>
             </div>
-            <WarrantyDialog propertyId={propertyId} applianceId={appliance.id} />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                render={
+                  <Link
+                    href={`/properties/${propertyId}/appliances/${appliance.id}/review`}
+                  />
+                }
+              >
+                <Sparkles data-icon="inline-start" />
+                Fill from document
+              </Button>
+              <WarrantyDialog propertyId={propertyId} applianceId={appliance.id} />
+            </div>
           </div>
         </CardHeader>
         <CardContent>

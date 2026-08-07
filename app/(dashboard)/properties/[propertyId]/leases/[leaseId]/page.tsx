@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Check, Minus } from "lucide-react";
+import { ArrowLeft, Check, Minus, Sparkles } from "lucide-react";
 
 import { getLease } from "@/lib/db/leases";
 import { getMembershipForProperty, MANAGEMENT_ROLES } from "@/lib/db/memberships";
@@ -121,18 +121,35 @@ export default async function LeaseDetailPage({
               <CardDescription>
                 As written on the lease. Rent, deposit, fees and dates are
                 owner-and-manager territory.
+                {lease.extraction_job_id
+                  ? " These terms were accepted from a document you reviewed."
+                  : ""}
               </CardDescription>
             </div>
-            <LeaseDialog
-              propertyId={propertyId}
-              units={units}
-              lease={lease}
-              trigger={
-                <Button variant="outline" size="sm">
-                  Edit
-                </Button>
-              }
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                render={
+                  <Link
+                    href={`/properties/${propertyId}/leases/${leaseId}/review`}
+                  />
+                }
+              >
+                <Sparkles data-icon="inline-start" />
+                {lease.extraction_job_id ? "Read again" : "Fill from document"}
+              </Button>
+              <LeaseDialog
+                propertyId={propertyId}
+                units={units}
+                lease={lease}
+                trigger={
+                  <Button variant="outline" size="sm">
+                    Edit
+                  </Button>
+                }
+              />
+            </div>
           </div>
         </CardHeader>
         <CardContent>

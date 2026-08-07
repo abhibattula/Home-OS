@@ -314,7 +314,8 @@ function parseDocSummary(text: string): { summary: string; facts: string } {
 // ---------------------------------------------------------------------------
 // AI_MOCK fixtures — mirror of lib/ai/mock.ts. Local dev and Playwright run
 // entirely on these: no key, no network, deterministic output (Constitution
-// P3). T048 aligns them with supabase/seed/fixtures/*.pdf.
+// P3). Every quote is a verbatim line of supabase/seed/fixtures/sample-*.pdf
+// on the page named (T048), so a mocked run reads like a real one.
 // ---------------------------------------------------------------------------
 
 function mockCited(value: unknown, page: number, quote: string) {
