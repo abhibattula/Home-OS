@@ -22,6 +22,14 @@ export const uuid = z.uuid();
 /** Calendar date as `YYYY-MM-DD` (matches Postgres date columns). */
 export const isoDate = z.iso.date();
 
+/** Nullable uuid column: blank/absent becomes null rather than "". */
+export const optionalUuid = uuid.nullish().transform((value) => value ?? null);
+
+/** Nullable date column: blank/absent becomes null. */
+export const optionalIsoDate = isoDate
+  .nullish()
+  .transform((value) => value ?? null);
+
 /** RFC 3339 datetime with offset (matches Postgres timestamptz columns). */
 export const isoDateTime = z.iso.datetime({ offset: true });
 

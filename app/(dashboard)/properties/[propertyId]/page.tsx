@@ -1,10 +1,16 @@
 import { notFound, redirect } from "next/navigation";
 import { MapPin } from "lucide-react";
 
+import { listAppliances } from "@/lib/db/appliances";
+import { listDocuments } from "@/lib/db/documents";
+import { getExpenseReport } from "@/lib/db/expenses";
 import { getMembershipForProperty, MANAGEMENT_ROLES } from "@/lib/db/memberships";
 import { listPropertyMembers } from "@/lib/db/members";
 import { listRooms, listUnits } from "@/lib/db/structure";
 import { formatAddress, initials, roleLabel } from "@/lib/utils/format";
+import { formatCents } from "@/lib/utils/money";
+import { resolveReportRange } from "@/lib/utils/reports";
+import { applianceAge } from "@/lib/validators/appliance";
 import { createClient } from "@/lib/supabase/server";
 import { PropertyModeBadge } from "@/components/features/properties/PropertyModeBadge";
 import { PropertyTabs } from "@/components/features/properties/PropertyTabs";
@@ -41,22 +47,33 @@ export default async function PropertyOverviewPage({
 
   const property = membership.property;
   const rental = property.mode === "rental";
-  const [members, structure, activeLeases] = await Promise.all([
-    listPropertyMembers(supabase, propertyId),
-    rental ? listUnits(propertyId) : listRooms(propertyId),
-    rental
-      ? supabase
-          .from("leases")
-          .select("id", { count: "exact", head: true })
-          .eq("property_id", propertyId)
-          .eq("status", "active")
-      : Promise.resolve({ count: 0 }),
-  ]);
+  const yearToDate = resolveReportRange({ period: "ytd" });
+  const [members, structure, activeLeases, appliances, documents, money] =
+    await Promise.all([
+      listPropertyMembers(supabase, propertyId),
+      rental ? listUnits(propertyId) : listRooms(propertyId),
+      rental
+        ? supabase
+            .from("leases")
+            .select("id", { count: "exact", head: true })
+            .eq("property_id", propertyId)
+            .eq("status", "active")
+        : Promise.resolve({ count: 0 }),
+      listAppliances(propertyId),
+      listDocuments(propertyId),
+      getExpenseReport(propertyId, yearToDate),
+    ]);
   const address = formatAddress(property);
 
+  const pastExpected = appliances.filter(
+    (appliance) => applianceAge(appliance)?.pastExpected,
+  ).length;
+  const sharedDocuments = documents.filter(
+    (document) => document.shared_with_tenants,
+  ).length;
+  const net = money.summary.net_cents;
+
   const stats = [
-    { label: "Open items", value: "0", hint: "Maintenance arrives in US4" },
-    { label: "Documents", value: "0", hint: "Vault arrives in US2" },
     {
       label: rental ? "Units" : "Rooms",
       value: String(structure.length),
@@ -64,7 +81,34 @@ export default async function PropertyOverviewPage({
         ? `${activeLeases.count ?? 0} with an active lease`
         : "Manage on the Rooms tab",
     },
+    {
+      label: "Appliances",
+      value: String(appliances.length),
+      hint:
+        appliances.length === 0
+          ? "Nothing in the inventory yet"
+          : pastExpected > 0
+            ? `${pastExpected} past expected life`
+            : "All within expected life",
+    },
+    {
+      label: "Documents",
+      value: String(documents.length),
+      hint:
+        documents.length === 0
+          ? "The vault is empty"
+          : `${sharedDocuments} shared with members`,
+    },
+    {
+      label: "Transactions",
+      value: String(money.summary.count),
+      hint:
+        money.summary.count === 0
+          ? "Nothing recorded this year"
+          : `Net ${net < 0 ? "−" : "+"}${formatCents(Math.abs(net))} year to date`,
+    },
     { label: "Members", value: String(members.length), hint: "Manage in Settings" },
+    { label: "Open items", value: "0", hint: "Maintenance arrives in US4" },
   ];
 
   return (
@@ -90,7 +134,7 @@ export default async function PropertyOverviewPage({
 
       <PropertyTabs propertyId={propertyId} mode={property.mode} />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map((stat) => (
           <Card key={stat.label}>
             <CardHeader>

@@ -24,6 +24,21 @@ export function formatCents(
   );
 }
 
+/**
+ * 123456 -> "1234.56"; -50 -> "-0.50". No symbol, no grouping — the form a
+ * spreadsheet will parse as a number (T036 CSV export).
+ */
+export function centsToDecimalString(cents: number): string {
+  if (!Number.isSafeInteger(cents)) {
+    throw new Error(`centsToDecimalString expects integer cents, got: ${cents}`);
+  }
+  const sign = cents < 0 ? "-" : "";
+  const absolute = Math.abs(cents);
+  const whole = Math.floor(absolute / 100);
+  const fraction = (absolute % 100).toString().padStart(2, "0");
+  return `${sign}${whole}.${fraction}`;
+}
+
 const MONEY_PATTERN = /^(-?)(\d+)(?:\.(\d{1,2}))?$/;
 
 /**
