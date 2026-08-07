@@ -19,6 +19,11 @@ const bodyFont = Schibsted_Grotesk({
 export const metadata: Metadata = {
   title: "HomeOS",
   description: "One app for your home and rentals.",
+  // `apple-mobile-web-app-capable`, which is how an iPhone launches HomeOS
+  // standalone from the home screen — the precondition for Web Push on iOS
+  // (T063). The manifest at app/manifest.ts says the same thing for everyone
+  // else; older Safari only reads the meta tag.
+  appleWebApp: { capable: true, title: "HomeOS" },
 };
 
 export default function RootLayout({

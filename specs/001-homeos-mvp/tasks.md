@@ -136,13 +136,13 @@
 
 - [x] T058 [US5] Migration supabase/migrations/0008_calendar_notify.sql: notifications, push_subscriptions, calendar_events SECURITY INVOKER view (rent due projection, lease ends, warranty expiries, schedule/task dues); regen types; extend RLS matrix (user_id scoping)
 - [x] T059 [US5] Cron materializer + reminders in app/api/cron/daily/route.ts: idempotent (source,source_id,date) task upsert with catch-up, recurring expenses, rent-due/lease-90-60-30/warranty-expiry/appliance-age alerts → notify() helper in lib/db/notifications.ts (in-app + email + push fan-out, channels independent)
-- [ ] T060 [P] [US5] Calendar UI: app/(dashboard)/calendar/page.tsx (month + agenda views over calendar_events, kind filters, property filter)
-- [ ] T061 [P] [US5] Tasks UI: lib/validators/task.ts, lib/db/tasks.ts, app/(dashboard)/tasks/page.tsx (CRUD, recurrence, complete/swipe)
-- [ ] T062 [P] [US5] Notification center: app/(dashboard)/notifications/page.tsx + bell dropdown (read state, link_path navigation)
-- [ ] T063 [US5] Web push: public/sw.js, lib/push/client.ts (subscribe UI in settings) + lib/push/server.ts (web-push VAPID send), wire into notify()
-- [ ] T064 [P] [US5] Email digests: lib/email/reminder.tsx react-email template wired into notify()
+- [x] T060 [P] [US5] Calendar UI: app/(dashboard)/calendar/page.tsx (month + agenda views over calendar_events, kind filters, property filter)
+- [x] T061 [P] [US5] Tasks UI: lib/validators/task.ts, lib/db/tasks.ts, app/(dashboard)/tasks/page.tsx (CRUD, recurrence, complete/swipe)
+- [x] T062 [P] [US5] Notification center: app/(dashboard)/notifications/page.tsx + bell dropdown (read state, link_path navigation)
+- [x] T063 [US5] Web push: public/sw.js, lib/push/client.ts (subscribe UI in settings) + lib/push/server.ts (web-push VAPID send), wire into notify()
+- [x] T064 [P] [US5] Email digests: lib/email/reminder.tsx react-email template wired into notify()
 - [x] T065 [P] [US5] Vitest: materializer idempotency + catch-up + rent-due projection in tests/unit/materializer.test.ts
-- [ ] T066 [US5] Playwright tests/e2e/calendar.spec.ts: seeded dates render; manual cron invoke → task + notification appear
+- [x] T066 [US5] Playwright tests/e2e/calendar.spec.ts: seeded dates render; manual cron invoke → task + notification appear
 
 **Checkpoint**: Calendar alive; reminder email + push actually arrive on a real device
 

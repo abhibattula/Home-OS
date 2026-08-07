@@ -7,7 +7,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { cn } from "@/lib/utils";
-import { DASHBOARD_NAV, isNavItemActive } from "@/components/layout/nav-items";
+import {
+  DASHBOARD_NAV,
+  DASHBOARD_SECONDARY_NAV,
+  isNavItemActive,
+  type NavItem,
+} from "@/components/layout/nav-items";
 import {
   PropertySwitcher,
   type SwitcherProperty,
@@ -32,26 +37,41 @@ export function AppSidebar({
       <PropertySwitcher properties={properties} />
 
       <nav aria-label="Primary" className="grid gap-1">
-        {DASHBOARD_NAV.map(({ label, href, icon: Icon }) => {
-          const active = isNavItemActive(pathname, href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={cn(
-                "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
-                active
-                  ? "bg-cedar/10 font-medium text-cedar"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
-            >
-              <Icon className="size-4" />
-              {label}
-            </Link>
-          );
-        })}
+        {DASHBOARD_NAV.map((item) => (
+          <SidebarLink key={item.href} item={item} pathname={pathname} />
+        ))}
+      </nav>
+
+      <nav aria-label="Secondary" className="grid gap-1 border-t border-border pt-3">
+        {DASHBOARD_SECONDARY_NAV.map((item) => (
+          <SidebarLink key={item.href} item={item} pathname={pathname} />
+        ))}
       </nav>
     </aside>
+  );
+}
+
+function SidebarLink({
+  item: { label, href, icon: Icon },
+  pathname,
+}: {
+  item: NavItem;
+  pathname: string;
+}) {
+  const active = isNavItemActive(pathname, href);
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors",
+        active
+          ? "bg-cedar/10 font-medium text-cedar"
+          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+      )}
+    >
+      <Icon className="size-4" />
+      {label}
+    </Link>
   );
 }

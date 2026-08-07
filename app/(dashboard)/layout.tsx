@@ -2,6 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import {
+  recentNotifications,
+  unreadNotificationCount,
+} from "@/lib/db/inbox";
+import {
   getActiveMemberships,
   managedMemberships,
   portalMemberships,
@@ -9,6 +13,7 @@ import {
 import { unreadTotal } from "@/lib/db/messages";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { formatRelativeTime } from "@/lib/utils/format";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { BottomTabBar } from "@/components/layout/BottomTabBar";
 import { NotificationBell } from "@/components/layout/NotificationBell";
@@ -46,16 +51,38 @@ export default async function DashboardLayout({
     redirect(`/portal/${portal[0].property.id}`);
   }
 
-  const [{ data: profile }, unread] = await Promise.all([
-    supabase.from("profiles").select("full_name, email").eq("id", user.id).maybeSingle(),
-    unreadTotal(),
-  ]);
+  const [{ data: profile }, unread, unreadNotifications, recent] =
+    await Promise.all([
+      supabase
+        .from("profiles")
+        .select("full_name, email")
+        .eq("id", user.id)
+        .maybeSingle(),
+      unreadTotal(),
+      unreadNotificationCount(),
+      recentNotifications(),
+    ]);
 
   const properties = managed.map((m) => ({
     id: m.property.id,
     name: m.property.name,
     mode: m.property.mode,
   }));
+
+  // Relative times are formatted here, on the server: computed during
+  // hydration they would disagree with what was rendered.
+  const bellNotifications = {
+    unread: unreadNotifications,
+    recent: recent.map((notification) => ({
+      id: notification.id,
+      type: notification.type,
+      title: notification.title,
+      body: notification.body,
+      linkPath: notification.link_path,
+      unread: notification.read_at === null,
+      when: formatRelativeTime(notification.created_at),
+    })),
+  };
 
   return (
     <div className="min-h-screen bg-plaster">
@@ -70,7 +97,11 @@ export default async function DashboardLayout({
             Home<span className="text-cedar">OS</span>
           </Link>
           <div className="flex items-center gap-1">
-            <NotificationBell unread={unread} href="/messages" />
+            <NotificationBell
+              unread={unread}
+              href="/messages"
+              notifications={bellNotifications}
+            />
             <UserMenu
               name={profile?.full_name ?? null}
               email={profile?.email ?? user.email ?? null}

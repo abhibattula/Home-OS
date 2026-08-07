@@ -1,10 +1,13 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Check, CircleAlert, Pencil, Trash2 } from "lucide-react";
 
 import { deleteContractor, listContractors } from "@/lib/db/contractors";
 import { updateProfile } from "@/lib/db/profile";
+import { pushPublicKey } from "@/lib/push/server";
 import { createClient } from "@/lib/supabase/server";
 import { ContractorDialog } from "@/components/features/contractors/ContractorDialog";
+import { PushToggle } from "@/components/features/settings/PushToggle";
 import { ConfirmDeleteDialog } from "@/components/features/shared/ConfirmDeleteDialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -19,11 +22,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 /**
- * Account settings (T037): your profile, and the contractor phonebook.
+ * Account settings (T037, extended for T063): your profile, notifications on
+ * this device, and the contractor phonebook.
  *
  * Contractors are personal, not per-property — every policy on the table is
  * `owner_id = auth.uid()`, so this list follows you across every property you
- * manage. Notification preferences land with M5.
+ * manage.
+ *
+ * The VAPID public key is read here, on the server, and handed to the toggle as
+ * a prop. That keeps the env var named exactly what lib/push/server.ts reads
+ * (`VAPID_PUBLIC_KEY`) instead of needing a `NEXT_PUBLIC_` twin that could
+ * drift from it — and a null simply renders the card in its "not configured
+ * here" state rather than a switch that does nothing.
  */
 export default async function SettingsPage({
   searchParams,
@@ -109,6 +119,24 @@ export default async function SettingsPage({
               <Button type="submit">Save changes</Button>
             </div>
           </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Notifications</CardTitle>
+          <CardDescription>
+            Reminders always land in your{" "}
+            <Link href="/notifications" className="underline hover:text-cedar">
+              notification centre
+            </Link>
+            . Turn on push and this browser will also raise a banner when rent
+            is due, a lease is ending, cover is about to lapse, or something
+            urgent is reported.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <PushToggle vapidPublicKey={pushPublicKey()} />
         </CardContent>
       </Card>
 

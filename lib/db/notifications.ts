@@ -5,8 +5,8 @@
  * the notification. Email (T064) and web push (T063) are best-effort mirrors
  * of a row that already exists, and a channel failing must never take the
  * others down (FR-027). Everything that wants to tell a user something goes
- * through `notify()`/`notifyMany()` so there is exactly one place those
- * mirrors ever need to be wired in — see the SEAM notes at the bottom.
+ * through `notify()`/`notifyMany()`, which is why the mirrors are wired in at
+ * exactly one place — `mirrorToOtherChannels` at the bottom of this file.
  *
  * WHICH CLIENT: the caller passes one, and that is not a detail.
  *   * The daily cron passes the service-role client, because a reminder is
@@ -21,7 +21,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import type { Database, TablesInsert } from "@/lib/db";
+import type { Database, Tables, TablesInsert } from "@/lib/db";
 import { chunk, unique } from "@/lib/utils/collections";
 
 import { insertOnce } from "./insert-once";
@@ -216,33 +216,182 @@ export async function notifyMaintenanceEmergency(
 }
 
 // ---------------------------------------------------------------------------
-// SEAMS — email (T064) and web push (T063)
+// The mirrors — web push (T063) and email (T064)
 //
-// Both are deliberately unimplemented here. What lands in this function, and
-// nowhere else:
+// The contract both honour (FR-027): a failure in one channel is caught here
+// and never propagates. The in-app row has already landed and IS the
+// notification, which is why this takes the recipients and returns void —
+// there is nothing for a caller to react to.
 //
-//   * T063 — read `push_subscriptions` for the notified users and send each a
-//     Web Push payload via lib/push/server.ts. A 404/410 from the push service
-//     means the subscription is dead: delete the row rather than retrying it.
-//   * T064 — render lib/email/reminder.tsx and send through Resend, then stamp
-//     `notifications.email_sent_at` on the rows that were delivered. That
-//     column exists for this and is writable only by the service role (0008),
-//     so the digest is sent from the cron, not from a user's client.
+// Both channels re-read what they need from `notifications` rather than being
+// handed a payload, because a digest is a query: one email carrying the three
+// things that came due tonight beats three emails, and neither the RPC in
+// `notifyMaintenanceEmergency` nor `insertOnce` hands back the rows it wrote.
+// The user ids plus a short recency window are enough to find them.
 //
-// The contract both must honour (FR-027): a failure in one channel is caught
-// here and never propagates — the in-app row has already landed, and that is
-// the notification. Which is why this takes the recipients and returns void:
-// there is no failure for a caller to react to. Both channels re-read what
-// they need from `notifications` (a digest is a query, not a payload), so the
-// user ids are the whole handover.
+// WHICH CLIENT DECIDES WHAT ACTUALLY SENDS, and that is not an accident.
+// `notifications`, `push_subscriptions` and `profiles` are all scoped to the
+// caller, so a mirror driven by a signed-in user's own client can only ever see
+// that user's rows — meaning the emergency fan-out, which is addressed to OTHER
+// people, delivers in-app only. Every scheduled reminder runs from the daily
+// cron on the service role, which is where email and push actually go out
+// (data-model.md §RLS #5: the cron is one of the four places that key is
+// allowed). The alternative — reaching for the admin client here — would put
+// the service role in a module every request path imports, and hand any signed-
+// in user's request the ability to enumerate somebody else's push endpoints.
 // ---------------------------------------------------------------------------
+
+/**
+ * How far back the mirrors look for "what was just announced". Long enough to
+ * cover a slow batch insert, short enough that a later notification for the
+ * same user cannot re-push last night's reminders.
+ */
+const MIRROR_WINDOW_MS = 5 * 60 * 1000;
+
+/** Ceiling on one mirror pass, so a large fan-out cannot become a long job. */
+const MIRROR_BATCH = 200;
 
 async function mirrorToOtherChannels(
   client: NotifyClient,
   userIds: string[],
 ): Promise<void> {
-  // Intentionally empty until T063/T064. The parameters are the handover, and
-  // are named rather than dropped so the seam reads as a signature to fill in.
-  void client;
-  void userIds;
+  const recipients = unique(userIds);
+  if (recipients.length === 0) return;
+
+  try {
+    const fresh = await recentlyAnnounced(client, recipients);
+    if (fresh.length === 0) return;
+
+    // Independent by contract: `allSettled`, never `all`.
+    await Promise.allSettled([
+      mirrorToPush(client, fresh),
+      mirrorToEmail(client, fresh),
+    ]);
+  } catch {
+    // A mirror is never allowed to be the reason a notification failed.
+  }
+}
+
+type NotificationRow = Tables<"notifications">;
+
+/** The rows this fan-out just produced, as best as they can be identified. */
+async function recentlyAnnounced(
+  client: NotifyClient,
+  userIds: string[],
+): Promise<NotificationRow[]> {
+  const since = new Date(Date.now() - MIRROR_WINDOW_MS).toISOString();
+  const rows: NotificationRow[] = [];
+
+  for (const batch of chunk(userIds)) {
+    const { data, error } = await client
+      .from("notifications")
+      .select("*")
+      .in("user_id", batch)
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(MIRROR_BATCH);
+    if (error || !data) continue;
+    rows.push(...data);
+  }
+  return rows;
+}
+
+/**
+ * One banner per notification, tagged by its id so repeats replace.
+ *
+ * The env check comes before the import, not after: with no VAPID keys the
+ * `web-push` module is never loaded at all, which is the same shape the email
+ * mirror uses for `resend`. Both libraries are Node-only, and neither belongs
+ * in a code path that does nothing.
+ */
+async function mirrorToPush(
+  client: NotifyClient,
+  notifications: NotificationRow[],
+): Promise<void> {
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) return;
+
+  const { sendPush } = await import("@/lib/push/server");
+  await sendPush(
+    client,
+    notifications.map((notification) => ({
+      userId: notification.user_id,
+      payload: {
+        title: notification.title,
+        body: notification.body,
+        url: notification.link_path ?? "/notifications",
+        tag: notification.id,
+      },
+    })),
+  );
+}
+
+/**
+ * One email per person carrying everything of theirs that is worth an
+ * interruption, then `email_sent_at` stamped on exactly what was sent.
+ *
+ * The stamp is the record — it is why the column exists, and it is writable
+ * only by the service role (the guard trigger in 0008 refuses an end user's
+ * update). A user-driven mirror therefore reads no rows to send in the first
+ * place, so the two facts stay consistent.
+ */
+async function mirrorToEmail(
+  client: NotifyClient,
+  notifications: NotificationRow[],
+): Promise<void> {
+  if (!process.env.RESEND_API_KEY) return;
+
+  const { isEmailedNotificationType, sendReminderEmail } = await import(
+    "@/lib/email/reminder"
+  );
+  const { getSiteUrl } = await import("@/lib/supabase/config");
+
+  const sendable = notifications.filter(
+    (notification) =>
+      notification.email_sent_at === null &&
+      isEmailedNotificationType(notification.type),
+  );
+  if (sendable.length === 0) return;
+
+  const byUser = new Map<string, NotificationRow[]>();
+  for (const notification of sendable) {
+    const existing = byUser.get(notification.user_id);
+    if (existing) existing.push(notification);
+    else byUser.set(notification.user_id, [notification]);
+  }
+
+  const { data: profiles } = await client
+    .from("profiles")
+    .select("id, full_name, email")
+    .in("id", [...byUser.keys()]);
+
+  const siteUrl = getSiteUrl();
+  const sentIds: string[] = [];
+
+  for (const profile of profiles ?? []) {
+    const items = byUser.get(profile.id);
+    if (!items || !profile.email) continue;
+
+    const { sent } = await sendReminderEmail({
+      to: profile.email,
+      name: profile.full_name,
+      siteUrl,
+      // Oldest first, so the digest reads in the order things happened.
+      items: [...items]
+        .reverse()
+        .map((notification) => ({
+          type: notification.type,
+          title: notification.title,
+          body: notification.body,
+          linkPath: notification.link_path,
+        })),
+    });
+    if (sent) sentIds.push(...items.map((notification) => notification.id));
+  }
+
+  for (const batch of chunk(sentIds)) {
+    await client
+      .from("notifications")
+      .update({ email_sent_at: new Date().toISOString() })
+      .in("id", batch);
+  }
 }

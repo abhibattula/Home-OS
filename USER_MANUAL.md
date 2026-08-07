@@ -334,7 +334,9 @@ Supabase Studio — a browser UI for the database — runs at
 | `AI_MOCK` | `1` uses fixtures — no API key or spending needed. `0` calls Claude |
 | `ANTHROPIC_API_KEY` | Required only when `AI_MOCK=0` |
 | `CRON_SECRET` | Guards the scheduled-job endpoint |
-| `RESEND_API_KEY` | Optional. Without it, invitations show a copyable link instead of emailing |
+| `RESEND_API_KEY` | Optional. Without it, invitations show a copyable link instead of emailing, and reminder emails are skipped |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Optional. Web-push key pair (`npx web-push generate-vapid-keys`). Without them the Settings toggle says push is not configured and only in-app notifications are delivered |
+| `VAPID_SUBJECT` | Optional. The `mailto:`/`https:` contact a push service can use to reach you |
 | `NEXT_PUBLIC_SITE_URL` | Used to build links in emails |
 
 ### 5.5 Deploying
