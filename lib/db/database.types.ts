@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * HAND-AUTHORED to match migrations 0001–0003 — regenerate with
+ * HAND-AUTHORED to match migrations 0001–0005 — regenerate with
  * `supabase gen types typescript --local` once a local/hosted stack is
  * available and diff against this.
  * ============================================================================
@@ -8,11 +8,15 @@
  * Docker (and therefore `supabase start` / `gen types --local`) is not
  * available in the authoring environment, so this file mirrors the standard
  * supabase-js `Database` shape by hand:
- *   - Tables: profiles, properties, property_members, invitations (0001)
- *   - Functions: custom_access_token_hook (0003; private.* is not exposed)
+ *   - Tables: profiles, properties, property_members, invitations (0001);
+ *     units, rooms, leases, lease_tenants, contractors (0004); documents,
+ *     appliances, warranties, maintenance_schedules, expenses, tasks (0005)
+ *   - Functions: custom_access_token_hook (0003; private.* is not exposed,
+ *     and trigger functions are not callable over the Data API)
  *   - Enums: all 13 enums from data-model.md (0001)
  *
- * Any change to supabase/migrations/000{1,2,3}_*.sql MUST be reflected here.
+ * Any change to supabase/migrations/000{1,2,3,4,5}_*.sql MUST be reflected
+ * here. Tables are kept in the alphabetical order the generator emits.
  */
 
 export type Json =
@@ -26,6 +30,267 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      appliances: {
+        Row: {
+          id: string;
+          property_id: string;
+          room_id: string | null;
+          unit_id: string | null;
+          name: string;
+          brand: string | null;
+          model_number: string | null;
+          serial_number: string | null;
+          purchase_date: string | null;
+          purchase_price_cents: number | null;
+          expected_lifespan_years: number | null;
+          manual_document_id: string | null;
+          photo_path: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          property_id: string;
+          room_id?: string | null;
+          unit_id?: string | null;
+          name: string;
+          brand?: string | null;
+          model_number?: string | null;
+          serial_number?: string | null;
+          purchase_date?: string | null;
+          purchase_price_cents?: number | null;
+          expected_lifespan_years?: number | null;
+          manual_document_id?: string | null;
+          photo_path?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          property_id?: string;
+          room_id?: string | null;
+          unit_id?: string | null;
+          name?: string;
+          brand?: string | null;
+          model_number?: string | null;
+          serial_number?: string | null;
+          purchase_date?: string | null;
+          purchase_price_cents?: number | null;
+          expected_lifespan_years?: number | null;
+          manual_document_id?: string | null;
+          photo_path?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "appliances_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appliances_room_id_fkey";
+            columns: ["room_id"];
+            isOneToOne: false;
+            referencedRelation: "rooms";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appliances_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "appliances_manual_document_id_fkey";
+            columns: ["manual_document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      contractors: {
+        Row: {
+          id: string;
+          owner_id: string;
+          name: string;
+          trade: string | null;
+          phone: string | null;
+          email: string | null;
+          notes: string | null;
+          linked_user_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          owner_id: string;
+          name: string;
+          trade?: string | null;
+          phone?: string | null;
+          email?: string | null;
+          notes?: string | null;
+          linked_user_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          owner_id?: string;
+          name?: string;
+          trade?: string | null;
+          phone?: string | null;
+          email?: string | null;
+          notes?: string | null;
+          linked_user_id?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "contractors_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "contractors_linked_user_id_fkey";
+            columns: ["linked_user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      documents: {
+        Row: {
+          id: string;
+          property_id: string;
+          uploaded_by: string;
+          title: string;
+          category: Database["public"]["Enums"]["doc_category"];
+          storage_path: string;
+          mime_type: string | null;
+          size_bytes: number | null;
+          ai_summary: string | null;
+          extracted_text: string | null;
+          shared_with_tenants: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          property_id: string;
+          uploaded_by: string;
+          title: string;
+          category?: Database["public"]["Enums"]["doc_category"];
+          storage_path: string;
+          mime_type?: string | null;
+          size_bytes?: number | null;
+          ai_summary?: string | null;
+          extracted_text?: string | null;
+          shared_with_tenants?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          property_id?: string;
+          uploaded_by?: string;
+          title?: string;
+          category?: Database["public"]["Enums"]["doc_category"];
+          storage_path?: string;
+          mime_type?: string | null;
+          size_bytes?: number | null;
+          ai_summary?: string | null;
+          extracted_text?: string | null;
+          shared_with_tenants?: boolean;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "documents_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "documents_uploaded_by_fkey";
+            columns: ["uploaded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      expenses: {
+        Row: {
+          id: string;
+          property_id: string;
+          unit_id: string | null;
+          kind: Database["public"]["Enums"]["txn_kind"];
+          category: string;
+          amount_cents: number;
+          incurred_on: string;
+          vendor: string | null;
+          description: string | null;
+          receipt_document_id: string | null;
+          recurrence: Database["public"]["Enums"]["recurrence"];
+          next_occurs_on: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          property_id: string;
+          unit_id?: string | null;
+          kind?: Database["public"]["Enums"]["txn_kind"];
+          category: string;
+          amount_cents: number;
+          incurred_on: string;
+          vendor?: string | null;
+          description?: string | null;
+          receipt_document_id?: string | null;
+          recurrence?: Database["public"]["Enums"]["recurrence"];
+          next_occurs_on?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          property_id?: string;
+          unit_id?: string | null;
+          kind?: Database["public"]["Enums"]["txn_kind"];
+          category?: string;
+          amount_cents?: number;
+          incurred_on?: string;
+          vendor?: string | null;
+          description?: string | null;
+          receipt_document_id?: string | null;
+          recurrence?: Database["public"]["Enums"]["recurrence"];
+          next_occurs_on?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "expenses_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_receipt_document_id_fkey";
+            columns: ["receipt_document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       invitations: {
         Row: {
           id: string;
@@ -76,6 +341,185 @@ export type Database = {
             columns: ["accepted_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invitations_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lease_tenants: {
+        Row: {
+          id: string;
+          lease_id: string;
+          profile_id: string | null;
+          display_name: string;
+          email: string | null;
+          is_primary: boolean;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          lease_id: string;
+          profile_id?: string | null;
+          display_name: string;
+          email?: string | null;
+          is_primary?: boolean;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          lease_id?: string;
+          profile_id?: string | null;
+          display_name?: string;
+          email?: string | null;
+          is_primary?: boolean;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lease_tenants_lease_id_fkey";
+            columns: ["lease_id"];
+            isOneToOne: false;
+            referencedRelation: "leases";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lease_tenants_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      leases: {
+        Row: {
+          id: string;
+          property_id: string;
+          unit_id: string;
+          status: Database["public"]["Enums"]["lease_status"];
+          start_date: string;
+          end_date: string;
+          rent_amount_cents: number;
+          rent_due_day: number;
+          deposit_cents: number;
+          late_fee_cents: number;
+          late_fee_grace_days: number;
+          notice_period_days: number;
+          policies: Json;
+          document_id: string | null;
+          extraction_job_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          property_id: string;
+          unit_id: string;
+          status?: Database["public"]["Enums"]["lease_status"];
+          start_date: string;
+          end_date: string;
+          rent_amount_cents: number;
+          rent_due_day?: number;
+          deposit_cents?: number;
+          late_fee_cents?: number;
+          late_fee_grace_days?: number;
+          notice_period_days?: number;
+          policies?: Json;
+          document_id?: string | null;
+          extraction_job_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          property_id?: string;
+          unit_id?: string;
+          status?: Database["public"]["Enums"]["lease_status"];
+          start_date?: string;
+          end_date?: string;
+          rent_amount_cents?: number;
+          rent_due_day?: number;
+          deposit_cents?: number;
+          late_fee_cents?: number;
+          late_fee_grace_days?: number;
+          notice_period_days?: number;
+          policies?: Json;
+          document_id?: string | null;
+          extraction_job_id?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "leases_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leases_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leases_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      maintenance_schedules: {
+        Row: {
+          id: string;
+          property_id: string;
+          appliance_id: string | null;
+          title: string;
+          recurrence: Database["public"]["Enums"]["recurrence"];
+          next_due_on: string;
+          last_completed_on: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          property_id: string;
+          appliance_id?: string | null;
+          title: string;
+          recurrence?: Database["public"]["Enums"]["recurrence"];
+          next_due_on: string;
+          last_completed_on?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          property_id?: string;
+          appliance_id?: string | null;
+          title?: string;
+          recurrence?: Database["public"]["Enums"]["recurrence"];
+          next_due_on?: string;
+          last_completed_on?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "maintenance_schedules_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "maintenance_schedules_appliance_id_fkey";
+            columns: ["appliance_id"];
+            isOneToOne: false;
+            referencedRelation: "appliances";
             referencedColumns: ["id"];
           },
         ];
@@ -214,6 +658,207 @@ export type Database = {
             columns: ["invited_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "property_members_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rooms: {
+        Row: {
+          id: string;
+          property_id: string;
+          name: string;
+          room_type: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          property_id: string;
+          name: string;
+          room_type?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          property_id?: string;
+          name?: string;
+          room_type?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rooms_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tasks: {
+        Row: {
+          id: string;
+          property_id: string | null;
+          created_by: string;
+          assigned_to: string | null;
+          title: string;
+          notes: string | null;
+          due_on: string | null;
+          completed_at: string | null;
+          recurrence: Database["public"]["Enums"]["recurrence"];
+          source: string;
+          source_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          property_id?: string | null;
+          created_by: string;
+          assigned_to?: string | null;
+          title: string;
+          notes?: string | null;
+          due_on?: string | null;
+          completed_at?: string | null;
+          recurrence?: Database["public"]["Enums"]["recurrence"];
+          source?: string;
+          source_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          property_id?: string | null;
+          created_by?: string;
+          assigned_to?: string | null;
+          title?: string;
+          notes?: string | null;
+          due_on?: string | null;
+          completed_at?: string | null;
+          recurrence?: Database["public"]["Enums"]["recurrence"];
+          source?: string;
+          source_id?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tasks_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_assigned_to_fkey";
+            columns: ["assigned_to"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      units: {
+        Row: {
+          id: string;
+          property_id: string;
+          name: string;
+          bedrooms: number | null;
+          bathrooms: number | null;
+          sqft: number | null;
+          market_rent_cents: number | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          property_id: string;
+          name: string;
+          bedrooms?: number | null;
+          bathrooms?: number | null;
+          sqft?: number | null;
+          market_rent_cents?: number | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          property_id?: string;
+          name?: string;
+          bedrooms?: number | null;
+          bathrooms?: number | null;
+          sqft?: number | null;
+          market_rent_cents?: number | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "units_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      warranties: {
+        Row: {
+          id: string;
+          appliance_id: string;
+          provider: string;
+          policy_number: string | null;
+          starts_on: string | null;
+          expires_on: string | null;
+          coverage: Json;
+          document_id: string | null;
+          extraction_job_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          appliance_id: string;
+          provider: string;
+          policy_number?: string | null;
+          starts_on?: string | null;
+          expires_on?: string | null;
+          coverage?: Json;
+          document_id?: string | null;
+          extraction_job_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          appliance_id?: string;
+          provider?: string;
+          policy_number?: string | null;
+          starts_on?: string | null;
+          expires_on?: string | null;
+          coverage?: Json;
+          document_id?: string | null;
+          extraction_job_id?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "warranties_appliance_id_fkey";
+            columns: ["appliance_id"];
+            isOneToOne: false;
+            referencedRelation: "appliances";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "warranties_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
             referencedColumns: ["id"];
           },
         ];
