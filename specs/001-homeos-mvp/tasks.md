@@ -18,15 +18,15 @@
 
 **Purpose**: Running skeleton, local stack, test wiring, deployed shell
 
-- [ ] T001 Initialize Next.js 16 + TypeScript + Tailwind v4 app at repo root (pin exact versions in package.json; strict tsconfig; .gitignore; .env.example per quickstart.md)
-- [ ] T002 Initialize shadcn/ui with base theme tokens (warm plaster/espresso/cedar/brass palette placeholders) in components/ui/ and app/globals.css
-- [ ] T003 [P] Initialize local Supabase (supabase/config.toml via `supabase init`) and document `supabase start` in README.md
-- [ ] T004 [P] Create Supabase client helpers: lib/supabase/client.ts (browser), lib/supabase/server.ts (RLS-scoped server), lib/supabase/admin.ts (service role — the only import site), lib/supabase/middleware.ts (session refresh)
-- [ ] T005 Create root middleware.ts wiring session refresh + route-group protection stubs
-- [ ] T006 [P] Wire Vitest (vitest.config.ts, tests/unit/smoke.test.ts) and npm scripts: dev/build/lint/typecheck/test/test:rls
-- [ ] T007 [P] Wire Playwright (playwright.config.ts, tests/e2e/smoke.spec.ts loading /) with AI_MOCK=1 env default
-- [ ] T008 [P] Create app shell: app/layout.tsx, app/globals.css, placeholder app/(marketing)/page.tsx, empty (auth)/(dashboard)/(portal) group layouts
-- [ ] T009 Create GET app/api/cron/daily/route.ts skeleton (CRON_SECRET guard, keep-warm DB ping, JSON summary) per contracts/api-routes.md
+- [x] T001 Initialize Next.js 16 + TypeScript + Tailwind v4 app at repo root (pin exact versions in package.json; strict tsconfig; .gitignore; .env.example per quickstart.md)
+- [x] T002 Initialize shadcn/ui with base theme tokens (warm plaster/espresso/cedar/brass palette placeholders) in components/ui/ and app/globals.css
+- [x] T003 [P] Initialize local Supabase (supabase/config.toml via `supabase init`) and document `supabase start` in README.md
+- [x] T004 [P] Create Supabase client helpers: lib/supabase/client.ts (browser), lib/supabase/server.ts (RLS-scoped server), lib/supabase/admin.ts (service role — the only import site), lib/supabase/middleware.ts (session refresh)
+- [x] T005 Create root middleware.ts wiring session refresh + route-group protection stubs
+- [x] T006 [P] Wire Vitest (vitest.config.ts, tests/unit/smoke.test.ts) and npm scripts: dev/build/lint/typecheck/test/test:rls
+- [x] T007 [P] Wire Playwright (playwright.config.ts, tests/e2e/smoke.spec.ts loading /) with AI_MOCK=1 env default
+- [x] T008 [P] Create app shell: app/layout.tsx, app/globals.css, placeholder app/(marketing)/page.tsx, empty (auth)/(dashboard)/(portal) group layouts
+- [x] T009 Create GET app/api/cron/daily/route.ts skeleton (CRON_SECRET guard, keep-warm DB ping, JSON summary) per contracts/api-routes.md
 - [ ] T010 Create Vercel project config (vercel.json cron entry for /api/cron/daily) and deploy; verify deployed shell renders and cron 200s with secret
 
 **Checkpoint**: Deployed URL renders shell; `npm run lint && npm run typecheck && npm run test` pass; local Supabase boots
@@ -37,13 +37,13 @@
 
 **Purpose**: The authorization spine every story depends on
 
-- [ ] T011 Migration supabase/migrations/0001_core.sql: all enums (data-model.md), profiles table + auth.users insert trigger, properties, property_members (UNIQUE property_id,user_id), invitations
-- [ ] T012 Migration supabase/migrations/0002_authz.sql: private schema, private.has_property_role(uuid, member_role[]) SECURITY DEFINER STABLE, RLS enable + policies for profiles/properties/property_members/invitations per data-model.md §RLS (membership pattern; property_members policies use auth.uid() = user_id — no self-query)
-- [ ] T013 Migration supabase/migrations/0003_claims_storage.sql: custom access token hook injecting is_demo + default_property_id (app_metadata), storage buckets property-files (private, 10MB limit) + avatars (public) with foldername-based policies
-- [ ] T014 Generate lib/db/database.types.ts (`supabase gen types typescript --local`) and commit; add lib/db/index.ts typed client re-exports
-- [ ] T015 [P] Create shared Zod validator base in lib/validators/common.ts (money cents, ISO dates, uuid, enums mirror) + lib/utils/money.ts, lib/utils/dates.ts
-- [ ] T016 [P] Build RLS test harness in tests/rls/harness.ts (spin users via local service key, run as-user queries) + tests/rls/core.matrix.test.ts covering profiles/properties/property_members/invitations for {owner, manager, tenant, family, contractor, stranger} × {select, insert, update, delete}
-- [ ] T017 [P] Create lib/ai/models.ts (EXTRACTION_MODEL/ASSISTANT_MODEL='claude-opus-5', TRIAGE_MODEL='claude-haiku-4-5', AI_MOCK switch) with mock plumbing stub in lib/ai/mock.ts
+- [x] T011 Migration supabase/migrations/0001_core.sql: all enums (data-model.md), profiles table + auth.users insert trigger, properties, property_members (UNIQUE property_id,user_id), invitations
+- [x] T012 Migration supabase/migrations/0002_authz.sql: private schema, private.has_property_role(uuid, member_role[]) SECURITY DEFINER STABLE, RLS enable + policies for profiles/properties/property_members/invitations per data-model.md §RLS (membership pattern; property_members policies use auth.uid() = user_id — no self-query)
+- [x] T013 Migration supabase/migrations/0003_claims_storage.sql: custom access token hook injecting is_demo + default_property_id (app_metadata), storage buckets property-files (private, 10MB limit) + avatars (public) with foldername-based policies
+- [x] T014 Generate lib/db/database.types.ts (`supabase gen types typescript --local`) and commit; add lib/db/index.ts typed client re-exports
+- [x] T015 [P] Create shared Zod validator base in lib/validators/common.ts (money cents, ISO dates, uuid, enums mirror) + lib/utils/money.ts, lib/utils/dates.ts
+- [x] T016 [P] Build RLS test harness in tests/rls/harness.ts (spin users via local service key, run as-user queries) + tests/rls/core.matrix.test.ts covering profiles/properties/property_members/invitations for {owner, manager, tenant, family, contractor, stranger} × {select, insert, update, delete}
+- [x] T017 [P] Create lib/ai/models.ts (EXTRACTION_MODEL/ASSISTANT_MODEL='claude-opus-5', TRIAGE_MODEL='claude-haiku-4-5', AI_MOCK switch) with mock plumbing stub in lib/ai/mock.ts
 
 **Checkpoint**: `npm run test:rls` green on core tables — user story implementation may begin
 
@@ -54,16 +54,16 @@
 **Goal**: Sign up → create Home/Rental properties → invite roles → scoped experiences
 **Independent Test**: Two accounts; A invites B as tenant of one unit; B sees portal only; stranger sees nothing (spec US1)
 
-- [ ] T018 [P] [US1] Auth pages: app/(auth)/login/page.tsx, signup/page.tsx, forgot-password/page.tsx with Supabase email/password + Google OAuth buttons and Zod forms
-- [ ] T019 [P] [US1] OAuth/email code exchange in app/(auth)/auth/callback/route.ts with role-aware redirect (dashboard vs portal) per contracts/api-routes.md
-- [ ] T020 [US1] Property CRUD: lib/validators/property.ts, lib/db/properties.ts, app/(dashboard)/properties/page.tsx (list + create dialog with mode picker) and app/(dashboard)/properties/[propertyId]/page.tsx (overview shell + tabs)
-- [ ] T021 [US1] Dashboard shell: app/(dashboard)/layout.tsx (auth guard + membership loader + redirect users with only portal roles), components/layout/AppSidebar.tsx, BottomTabBar.tsx, PropertySwitcher.tsx
-- [ ] T022 [US1] Portal shell: app/(portal)/portal/[propertyId]/layout.tsx + page.tsx (scoped overview; membership guard)
-- [ ] T023 [US1] Invitation flow: lib/validators/invitation.ts, server actions in lib/db/invitations.ts (create+email via lib/email/invite.tsx + Resend), accept route app/(auth)/invite/[token]/page.tsx (atomic accept via admin client), member management UI in app/(dashboard)/properties/[propertyId]/settings/page.tsx (list/remove members)
-- [ ] T024 [P] [US1] Cross-property dashboard: app/(dashboard)/dashboard/page.tsx (property cards grid — placeholder cards until /impeccable pass)
-- [ ] T025 [P] [US1] Vitest: invitation/property validators in tests/unit/validators.test.ts
-- [ ] T026 [US1] Extend tests/rls/core.matrix.test.ts: removed member behaves as stranger immediately; tenant unit-scoping asserted
-- [ ] T027 [US1] Playwright tests/e2e/onboarding.spec.ts: signup → create Home + Rental → invite tenant (mailpit/local capture) → tenant lands portal-only
+- [x] T018 [P] [US1] Auth pages: app/(auth)/login/page.tsx, signup/page.tsx, forgot-password/page.tsx with Supabase email/password + Google OAuth buttons and Zod forms
+- [x] T019 [P] [US1] OAuth/email code exchange in app/(auth)/auth/callback/route.ts with role-aware redirect (dashboard vs portal) per contracts/api-routes.md
+- [x] T020 [US1] Property CRUD: lib/validators/property.ts, lib/db/properties.ts, app/(dashboard)/properties/page.tsx (list + create dialog with mode picker) and app/(dashboard)/properties/[propertyId]/page.tsx (overview shell + tabs)
+- [x] T021 [US1] Dashboard shell: app/(dashboard)/layout.tsx (auth guard + membership loader + redirect users with only portal roles), components/layout/AppSidebar.tsx, BottomTabBar.tsx, PropertySwitcher.tsx
+- [x] T022 [US1] Portal shell: app/(portal)/portal/[propertyId]/layout.tsx + page.tsx (scoped overview; membership guard)
+- [x] T023 [US1] Invitation flow: lib/validators/invitation.ts, server actions in lib/db/invitations.ts (create+email via lib/email/invite.tsx + Resend), accept route app/(auth)/invite/[token]/page.tsx (atomic accept via admin client), member management UI in app/(dashboard)/properties/[propertyId]/settings/page.tsx (list/remove members)
+- [x] T024 [P] [US1] Cross-property dashboard: app/(dashboard)/dashboard/page.tsx (property cards grid — placeholder cards until /impeccable pass)
+- [x] T025 [P] [US1] Vitest: invitation/property validators in tests/unit/validators.test.ts
+- [x] T026 [US1] Extend tests/rls/core.matrix.test.ts: removed member behaves as stranger immediately; tenant unit-scoping asserted
+- [x] T027 [US1] Playwright tests/e2e/onboarding.spec.ts: signup → create Home + Rental → invite tenant (mailpit/local capture) → tenant lands portal-only
 
 **Checkpoint**: US1 fully functional — invite flow demoable on deployed URL
 
@@ -74,19 +74,19 @@
 **Goal**: Units/rooms, manual leases, appliances+warranties, documents vault, expenses+reports+CSV, contractors
 **Independent Test**: Enter a full rental + furnished home with zero AI; report totals match hand computation; CSV opens (spec US2)
 
-- [ ] T028 [US2] Migration supabase/migrations/0004_structure.sql: units, rooms, leases (+ overlapping-active-lease exclusion constraint), lease_tenants, contractors + RLS policies (tenant unit-scoping for leases/lease_tenants) + BEFORE UPDATE trigger guarding lease financial columns
-- [ ] T029 [US2] Migration supabase/migrations/0005_assets_docs_money.sql: appliances, warranties, maintenance_schedules, documents (shared_with_tenants flag), expenses, tasks + RLS policies (expenses/documents owner|manager; shared docs readable by members)
-- [ ] T030 [US2] Regenerate lib/db/database.types.ts; extend tests/rls/matrix for all new tables (tenant cannot read expenses; tenant reads own-unit lease only; shared doc visible)
-- [ ] T031 [P] [US2] Units/rooms UI: lib/validators/structure.ts, lib/db/structure.ts, app/(dashboard)/properties/[propertyId]/units/page.tsx and rooms/page.tsx (mode-aware tab)
-- [ ] T032 [P] [US2] Leases: lib/validators/lease.ts, lib/db/leases.ts, app/(dashboard)/properties/[propertyId]/leases/page.tsx + [leaseId]/page.tsx (manual create/edit, tenants w/o accounts, status transitions, overlap error surfaced)
-- [ ] T033 [P] [US2] Appliances & warranties: lib/validators/appliance.ts, lib/db/appliances.ts, appliances/page.tsx + [applianceId]/page.tsx (age badge, warranty status, manual upload link, maintenance_schedules CRUD)
-- [ ] T034 [P] [US2] Documents vault: lib/validators/document.ts, lib/db/documents.ts, lib/utils/upload.ts (browser-image-compression ≤1600px WebP; PDF ≤10MB), documents/page.tsx + [documentId]/page.tsx (signed-URL viewer, categories, share-with-tenants toggle)
-- [ ] T035 [P] [US2] Expenses & income: lib/validators/expense.ts, lib/db/expenses.ts, expenses/page.tsx (list + quick add + recurrence), expenses/reports/page.tsx (Recharts category + income-vs-expense per period)
-- [ ] T036 [US2] CSV export GET app/api/export/expenses/route.ts + lib/utils/csv.ts (totals exactly match report)
-- [ ] T037 [P] [US2] Contractors phonebook: lib/db/contractors.ts + app/(dashboard)/settings/contractors section (CRUD, trade, notes)
-- [ ] T038 [P] [US2] Portal lease view: app/(portal)/portal/[propertyId]/lease/page.tsx (tenant's own lease + shared docs only)
-- [ ] T039 [P] [US2] Vitest: report aggregation + CSV + recurrence date math in tests/unit/reports.test.ts, tests/unit/csv.test.ts, tests/unit/recurrence.test.ts
-- [ ] T040 [US2] Playwright tests/e2e/manual-manager.spec.ts: lease entry → expense entries → report totals → CSV download; tenant cannot see expenses
+- [x] T028 [US2] Migration supabase/migrations/0004_structure.sql: units, rooms, leases (+ overlapping-active-lease exclusion constraint), lease_tenants, contractors + RLS policies (tenant unit-scoping for leases/lease_tenants) + BEFORE UPDATE trigger guarding lease financial columns
+- [x] T029 [US2] Migration supabase/migrations/0005_assets_docs_money.sql: appliances, warranties, maintenance_schedules, documents (shared_with_tenants flag), expenses, tasks + RLS policies (expenses/documents owner|manager; shared docs readable by members)
+- [x] T030 [US2] Regenerate lib/db/database.types.ts; extend tests/rls/matrix for all new tables (tenant cannot read expenses; tenant reads own-unit lease only; shared doc visible)
+- [x] T031 [P] [US2] Units/rooms UI: lib/validators/structure.ts, lib/db/structure.ts, app/(dashboard)/properties/[propertyId]/units/page.tsx and rooms/page.tsx (mode-aware tab)
+- [x] T032 [P] [US2] Leases: lib/validators/lease.ts, lib/db/leases.ts, app/(dashboard)/properties/[propertyId]/leases/page.tsx + [leaseId]/page.tsx (manual create/edit, tenants w/o accounts, status transitions, overlap error surfaced)
+- [x] T033 [P] [US2] Appliances & warranties: lib/validators/appliance.ts, lib/db/appliances.ts, appliances/page.tsx + [applianceId]/page.tsx (age badge, warranty status, manual upload link, maintenance_schedules CRUD)
+- [x] T034 [P] [US2] Documents vault: lib/validators/document.ts, lib/db/documents.ts, lib/utils/upload.ts (browser-image-compression ≤1600px WebP; PDF ≤10MB), documents/page.tsx + [documentId]/page.tsx (signed-URL viewer, categories, share-with-tenants toggle)
+- [x] T035 [P] [US2] Expenses & income: lib/validators/expense.ts, lib/db/expenses.ts, expenses/page.tsx (list + quick add + recurrence), expenses/reports/page.tsx (Recharts category + income-vs-expense per period)
+- [x] T036 [US2] CSV export GET app/api/export/expenses/route.ts + lib/utils/csv.ts (totals exactly match report)
+- [x] T037 [P] [US2] Contractors phonebook: lib/db/contractors.ts + app/(dashboard)/settings/contractors section (CRUD, trade, notes)
+- [x] T038 [P] [US2] Portal lease view: app/(portal)/portal/[propertyId]/lease/page.tsx (tenant's own lease + shared docs only)
+- [x] T039 [P] [US2] Vitest: report aggregation + CSV + recurrence date math in tests/unit/reports.test.ts, tests/unit/csv.test.ts, tests/unit/recurrence.test.ts
+- [x] T040 [US2] Playwright tests/e2e/manual-manager.spec.ts: lease entry → expense entries → report totals → CSV download; tenant cannot see expenses
 
 **Checkpoint**: Fully usable manual property manager on deployed URL
 

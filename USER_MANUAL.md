@@ -433,18 +433,25 @@ rather than passing silently. A green run with no database is not a green run.
 |---|---|
 | **M0** Foundation, tooling, deploy skeleton | ✅ Complete |
 | **M1** Auth, properties, membership, RLS core | ✅ Complete |
-| **M2** Units, leases, appliances, documents, money | 🔨 In progress |
-| **M3** AI extraction pipeline | ⏳ Planned |
+| **M2** Units, leases, appliances, documents, money | ✅ Complete |
+| **M3** AI extraction pipeline | 🔨 In progress |
 | **M4** Maintenance, triage, live chat | ⏳ Planned |
 | **M5** Calendar, tasks, reminders | ⏳ Planned |
 | **M6** AI assistant | ⏳ Planned |
 | **M7** Demo mode and seed data | ⏳ Planned |
 | **M8** Landing page, PWA, polish | ⏳ Planned |
 
-**Working today:** sign-up and sign-in (password and Google), creating Home and
-Rental properties, inviting people by role, member management, the
-dashboard and portal shells with full access control, and the complete database
-security layer.
+**Working today:** sign-up and sign-in (password and Google); Home and Rental
+properties with units or rooms; leases with tenants, status transitions, and
+database-enforced overlap protection; role-based invitations and member
+management; appliance inventory with age and warranty-status tracking, plus
+warranties and recurring upkeep schedules; a documents vault with client-side
+image compression and signed-URL-only access; expenses and income with category
+charts and CSV export; the contractors phonebook; and both the dashboard and
+tenant portal experiences over a complete database security layer.
+
+**Not yet wired up:** AI extraction and triage, maintenance requests, live chat,
+the calendar, the assistant, demo mode, and the marketing landing page.
 
 **One caveat, stated plainly:** the authorization matrix — 32 tests covering
 every role against every table — is written but has not yet been *executed*,

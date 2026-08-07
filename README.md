@@ -75,12 +75,16 @@ including why extraction runs as a background job and why it takes two passes.
 |---|---|
 | M0 Foundation, tooling, deploy skeleton | ✅ |
 | M1 Auth, properties, membership, RLS core | ✅ |
-| M2 Units, leases, appliances, documents, money | 🔨 |
-| M3–M8 AI pipeline · maintenance · calendar · assistant · demo · polish | ⏳ |
+| M2 Units, leases, appliances, documents, money | ✅ |
+| M3 AI extraction pipeline | 🔨 |
+| M4–M8 Maintenance · calendar · assistant · demo · polish | ⏳ |
 
 Working today: sign-up and sign-in (password and Google), Home and Rental
-property creation, role-based invitations, member management, dashboard and
-portal shells, and the complete database security layer.
+properties, units and rooms, leases with tenants and overlap protection,
+role-based invitations, appliance inventory with warranty and age tracking,
+a documents vault, expenses and income with charts and CSV export, the
+contractors phonebook, and dashboard plus portal experiences over a complete
+database security layer.
 
 The authorization matrix (32 tests, every role against every table) is written
 but not yet executed — it needs a running database. Until then the security
