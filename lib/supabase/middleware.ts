@@ -7,6 +7,7 @@ const PROTECTED_PREFIXES = [
   "/properties",
   "/calendar",
   "/tasks",
+  "/messages",
   "/notifications",
   "/assistant",
   "/settings",

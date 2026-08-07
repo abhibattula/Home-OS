@@ -1,10 +1,85 @@
-// Pass-through shell — sidebar, property switcher, and the membership-aware
-// auth guard land in M1 (T021). Unauthenticated access is already redirected
-// to /login by the root middleware.
-export default function DashboardLayout({
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import {
+  getActiveMemberships,
+  managedMemberships,
+  portalMemberships,
+} from "@/lib/db/memberships";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { createClient } from "@/lib/supabase/server";
+import { AppSidebar } from "@/components/layout/AppSidebar";
+import { BottomTabBar } from "@/components/layout/BottomTabBar";
+import { UserMenu } from "@/components/layout/UserMenu";
+
+/**
+ * Dashboard shell + guard (T021, FR-006): server-side auth check, one
+ * membership load, and the portal redirect for users with no owner|manager
+ * membership. Renders sidebar (desktop) + bottom tab bar (mobile).
+ */
+export default async function DashboardLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <>{children}</>;
+  if (!isSupabaseConfigured()) {
+    redirect("/login");
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    redirect("/login");
+  }
+
+  const memberships = await getActiveMemberships(supabase, user.id);
+  const managed = managedMemberships(memberships);
+  const portal = portalMemberships(memberships);
+
+  // Portal-only people never see the management shell (FR-006). Users with no
+  // memberships at all stay here and get the empty-state dashboard.
+  if (managed.length === 0 && portal.length > 0) {
+    redirect(`/portal/${portal[0].property.id}`);
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("full_name, email")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  const properties = managed.map((m) => ({
+    id: m.property.id,
+    name: m.property.name,
+    mode: m.property.mode,
+  }));
+
+  return (
+    <div className="min-h-screen bg-plaster">
+      <AppSidebar properties={properties} />
+
+      <div className="md:pl-60">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur md:justify-end md:px-8">
+          <Link
+            href="/dashboard"
+            className="font-heading text-lg font-semibold tracking-tight md:hidden"
+          >
+            Home<span className="text-cedar">OS</span>
+          </Link>
+          <UserMenu
+            name={profile?.full_name ?? null}
+            email={profile?.email ?? user.email ?? null}
+          />
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl px-4 py-6 pb-24 md:px-8 md:py-8">
+          {children}
+        </main>
+      </div>
+
+      <BottomTabBar />
+    </div>
+  );
 }

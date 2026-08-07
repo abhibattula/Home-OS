@@ -13,6 +13,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { acceptInvitationCore } from "@/lib/db/invitation-accept";
 import {
   createAdminTestClient,
   createTestUser,
@@ -570,6 +571,95 @@ describe.skipIf(!ready)("RLS matrix: core tables", { timeout: 30_000 }, () => {
         .select("id");
       expect(deleteError).toBeNull();
       expect(deleted).toHaveLength(1);
+    });
+  });
+
+  // T026: invitation acceptance semantics (single-use + expiry), exercised at
+  // the harness level through the same core the accept server action uses.
+  // Skips with the rest of the suite when no Supabase stack is running.
+  describe("invitation acceptance: single-use and expiry", () => {
+    it("accepts once, creating an active membership and stamping accepted_*", async () => {
+      const token = crypto.randomUUID();
+      const { data: invitation } = await admin
+        .from("invitations")
+        .insert({
+          property_id: propertyId,
+          email: extra.email,
+          role: "family",
+          token,
+          expires_at: new Date(Date.now() + 86_400_000).toISOString(),
+        })
+        .select()
+        .single();
+      expect(invitation).not.toBeNull();
+
+      const result = await acceptInvitationCore(admin, token, extra.id);
+      expect(result).toMatchObject({
+        ok: true,
+        propertyId,
+        role: "family",
+        alreadyAccepted: false,
+      });
+
+      const { data: membership } = await admin
+        .from("property_members")
+        .select("role, status")
+        .eq("property_id", propertyId)
+        .eq("user_id", extra.id);
+      expect(membership).toEqual([{ role: "family", status: "active" }]);
+
+      const { data: stamped } = await admin
+        .from("invitations")
+        .select("accepted_by, accepted_at")
+        .eq("id", invitation!.id)
+        .single();
+      expect(stamped?.accepted_by).toBe(extra.id);
+      expect(stamped?.accepted_at).not.toBeNull();
+
+      // Single-use: a different user cannot reuse the token…
+      const reuse = await acceptInvitationCore(admin, token, tenant.id);
+      expect(reuse).toEqual({ ok: false, reason: "already_used" });
+
+      // …while the same user re-clicking their link is idempotent: still
+      // exactly one membership, no duplicates (spec edge case).
+      const again = await acceptInvitationCore(admin, token, extra.id);
+      expect(again).toMatchObject({ ok: true, alreadyAccepted: true });
+      const { data: memberships } = await admin
+        .from("property_members")
+        .select("id")
+        .eq("property_id", propertyId)
+        .eq("user_id", extra.id);
+      expect(memberships).toHaveLength(1);
+    });
+
+    it("rejects an expired invitation without creating a membership", async () => {
+      const token = crypto.randomUUID();
+      await admin.from("invitations").insert({
+        property_id: propertyId,
+        email: stranger.email,
+        role: "manager",
+        token,
+        expires_at: new Date(Date.now() - 60_000).toISOString(),
+      });
+
+      const result = await acceptInvitationCore(admin, token, stranger.id);
+      expect(result).toEqual({ ok: false, reason: "expired" });
+
+      const { data: memberships } = await admin
+        .from("property_members")
+        .select("id")
+        .eq("property_id", propertyId)
+        .eq("user_id", stranger.id);
+      expect(memberships).toEqual([]);
+    });
+
+    it("rejects an unknown token", async () => {
+      const result = await acceptInvitationCore(
+        admin,
+        crypto.randomUUID(),
+        extra.id,
+      );
+      expect(result).toEqual({ ok: false, reason: "not_found" });
     });
   });
 
