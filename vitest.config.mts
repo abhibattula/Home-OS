@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
+import { loadEnv } from "vite";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -11,8 +12,10 @@ export default defineConfig({
       "tests/unit/**/*.test.{ts,tsx}",
       "tests/rls/**/*.test.{ts,tsx}",
     ],
-    // tests/rls stays empty until the M1 harness lands (T016).
     passWithNoTests: true,
+    // Load .env/.env.local so the RLS suite sees SUPABASE_* vars (empty
+    // prefix = all keys, not just NEXT_PUBLIC_*).
+    env: loadEnv("test", process.cwd(), ""),
   },
   resolve: {
     alias: {
