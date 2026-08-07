@@ -87,6 +87,58 @@ export async function listDocuments(
   return data;
 }
 
+/**
+ * Free-text search across the documents the caller may see (T068,
+ * contracts/ai-schemas.md §`search_documents`) — ILIKE over the title, the
+ * extracted text and the AI summary, which is the whole index HomeOS has (no
+ * pgvector in the MVP, data-model.md §documents).
+ *
+ * No membership clause: RLS already answers "which documents are mine to
+ * search", and a tenant searching here sees exactly the shared ones the vault
+ * would show them.
+ *
+ * The term is escaped twice on the way down, because two layers read it: LIKE
+ * treats `%` and `_` as wildcards, and PostgREST's `or=` grammar treats commas
+ * and parentheses as syntax and `*` as a wildcard of its own. So the LIKE
+ * metacharacters are backslash-escaped, `*` is dropped, and the whole value is
+ * double-quoted. A search for "50% deposit, signed" therefore searches for
+ * that string rather than for everything.
+ */
+export async function searchDocuments(
+  query: string,
+  options: { propertyId?: string | null; limit?: number } = {},
+): Promise<Tables<"documents">[]> {
+  if (!isSupabaseConfigured()) return [];
+  const term = query.trim();
+  if (term === "") return [];
+
+  const likePattern = `%${term
+    .replace(/\*/g, " ")
+    .replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+  // PostgREST unquotes the value before it reaches ILIKE, so the backslashes
+  // above have to survive this layer too.
+  const value = `"${likePattern.replace(/["\\]/g, (char) => `\\${char}`)}"`;
+
+  const supabase = await createClient();
+  let request = supabase
+    .from("documents")
+    .select("*")
+    .or(
+      [
+        `title.ilike.${value}`,
+        `extracted_text.ilike.${value}`,
+        `ai_summary.ilike.${value}`,
+      ].join(","),
+    );
+  if (options.propertyId) request = request.eq("property_id", options.propertyId);
+
+  const { data, error } = await request
+    .order("created_at", { ascending: false })
+    .limit(options.limit ?? 10);
+  if (error || !data) return [];
+  return data;
+}
+
 /** One document, or null when RLS hides it. */
 export async function getDocument(
   documentId: string,

@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * HAND-AUTHORED to match migrations 0001–0008 — regenerate with
+ * HAND-AUTHORED to match migrations 0001–0009 — regenerate with
  * `supabase gen types typescript --local` once a local/hosted stack is
  * available and diff against this.
  * ============================================================================
@@ -15,14 +15,15 @@
  *     extraction_job_id foreign keys the earlier migrations deferred);
  *     threads, thread_participants, messages, maintenance_requests (0007);
  *     notifications, push_subscriptions (0008, which also adds
- *     expenses.generated_from_id)
+ *     expenses.generated_from_id); assistant_threads, assistant_messages
+ *     (0009)
  *   - Views: calendar_events (0008)
  *   - Functions: custom_access_token_hook (0003), notify_maintenance_emergency
  *     and rent_due_dates (0008); private.* is not exposed, and trigger
  *     functions are not callable over the Data API
  *   - Enums: all 13 enums from data-model.md (0001)
  *
- * Any change to supabase/migrations/000{1,2,3,4,5,6,7,8}_*.sql MUST be
+ * Any change to supabase/migrations/000{1,2,3,4,5,6,7,8,9}_*.sql MUST be
  * reflected here. Tables are kept in the alphabetical order the generator
  * emits.
  */
@@ -114,6 +115,77 @@ export type Database = {
             columns: ["manual_document_id"];
             isOneToOne: false;
             referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assistant_messages: {
+        Row: {
+          // Supplied by the app (crypto.randomUUID on both ends of the chat),
+          // never defaulted — persistence is an upsert on this key.
+          id: string;
+          thread_id: string;
+          ordinal: number;
+          role: string;
+          parts: Json;
+          created_at: string;
+        };
+        Insert: {
+          id: string;
+          thread_id: string;
+          ordinal: number;
+          role: string;
+          parts?: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          thread_id?: string;
+          ordinal?: number;
+          role?: string;
+          parts?: Json;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assistant_messages_thread_id_fkey";
+            columns: ["thread_id"];
+            isOneToOne: false;
+            referencedRelation: "assistant_threads";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assistant_threads: {
+        Row: {
+          id: string;
+          user_id: string;
+          title: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          title?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        // End users are narrowed to `title` by guard_assistant_thread_update
+        // (0009); `updated_at` is the touch trigger's.
+        Update: {
+          id?: string;
+          user_id?: string;
+          title?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assistant_threads_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];

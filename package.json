@@ -14,10 +14,14 @@
     "fixtures": "node supabase/seed/fixtures/generate-fixtures.mjs"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "3.0.107",
+    "@ai-sdk/provider": "3.0.14",
+    "@ai-sdk/react": "3.0.248",
     "@anthropic-ai/sdk": "0.115.0",
     "@base-ui/react": "^1.7.0",
     "@supabase/ssr": "0.12.4",
     "@supabase/supabase-js": "2.112.2",
+    "ai": "6.0.246",
     "browser-image-compression": "2.0.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

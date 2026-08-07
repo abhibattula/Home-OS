@@ -6,6 +6,7 @@ import {
   House,
   ListChecks,
   MessageSquare,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -25,13 +26,14 @@ export const DASHBOARD_NAV: NavItem[] = [
 ];
 
 /**
- * Destinations that exist but do not earn a thumb-sized slot (T060/T062). The
- * mobile bar is deliberately five wide — a sixth tab makes every tab worse —
- * so these live in the desktop sidebar, and on a phone they are reached from
+ * Destinations that exist but do not earn a thumb-sized slot (T060/T062/T071).
+ * The mobile bar is deliberately five wide — a sixth tab makes every tab worse
+ * — so these live in the desktop sidebar, and on a phone they are reached from
  * the bell, from the tasks page, and from Settings.
  */
 export const DASHBOARD_SECONDARY_NAV: NavItem[] = [
   { label: "Calendar", href: "/calendar", icon: CalendarDays },
+  { label: "Assistant", href: "/assistant", icon: Sparkles },
   { label: "Notifications", href: "/notifications", icon: Bell },
 ];
 

@@ -190,6 +190,35 @@ export const maintenanceRequestCreate = requestFields
   });
 
 /**
+ * The same request as the dialog files, minus `photos` — the assistant's write
+ * tool (T069, lib/ai/tools/write.ts).
+ *
+ * A photo key is produced by the browser uploading a file to the bucket before
+ * the form is submitted; the model has no file and must not be able to name a
+ * storage path. Every other field, and the unit-or-room rule, is identical —
+ * and the write itself re-parses the complete `maintenanceRequestCreate`, so
+ * this schema narrows what the model may propose without loosening what the
+ * database accepts.
+ *
+ * The check is repeated rather than shared because Zod 4 refuses `.omit()` on a
+ * schema that already carries refinements; the rule itself still lives once, in
+ * `locationProblems`. Same shape as taskCreate/taskUpdate in task.ts.
+ */
+export const maintenanceRequestFromAssistant = requestFields
+  .omit({ photos: true })
+  .extend({ propertyId: uuid })
+  .check((ctx) => {
+    for (const problem of locationProblems(ctx.value)) {
+      ctx.issues.push({
+        code: "custom",
+        message: problem.message,
+        path: problem.path,
+        input: ctx.value,
+      });
+    }
+  });
+
+/**
  * The owner-side edit (T054). `status` and the assignment columns are here
  * because owner|manager may set them; the database refuses the same fields
  * from anyone else, so this schema is permission-blind by design.
@@ -216,6 +245,9 @@ export const maintenanceRequestUpdate = requestFields
 
 export type MaintenanceRequestCreate = z.infer<typeof maintenanceRequestCreate>;
 export type MaintenanceRequestUpdate = z.infer<typeof maintenanceRequestUpdate>;
+export type MaintenanceRequestFromAssistant = z.infer<
+  typeof maintenanceRequestFromAssistant
+>;
 
 /**
  * The body of POST /api/ai/triage (contracts/api-routes.md). Just the id: the
