@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * HAND-AUTHORED to match migrations 0001–0005 — regenerate with
+ * HAND-AUTHORED to match migrations 0001–0006 — regenerate with
  * `supabase gen types typescript --local` once a local/hosted stack is
  * available and diff against this.
  * ============================================================================
@@ -10,12 +10,14 @@
  * supabase-js `Database` shape by hand:
  *   - Tables: profiles, properties, property_members, invitations (0001);
  *     units, rooms, leases, lease_tenants, contractors (0004); documents,
- *     appliances, warranties, maintenance_schedules, expenses, tasks (0005)
+ *     appliances, warranties, maintenance_schedules, expenses, tasks (0005);
+ *     extraction_jobs (0006, which also adds the leases/warranties
+ *     extraction_job_id foreign keys the earlier migrations deferred)
  *   - Functions: custom_access_token_hook (0003; private.* is not exposed,
  *     and trigger functions are not callable over the Data API)
  *   - Enums: all 13 enums from data-model.md (0001)
  *
- * Any change to supabase/migrations/000{1,2,3,4,5}_*.sql MUST be reflected
+ * Any change to supabase/migrations/000{1,2,3,4,5,6}_*.sql MUST be reflected
  * here. Tables are kept in the alphabetical order the generator emits.
  */
 
@@ -291,6 +293,56 @@ export type Database = {
           },
         ];
       };
+      extraction_jobs: {
+        Row: {
+          id: string;
+          document_id: string;
+          job_type: Database["public"]["Enums"]["job_type"];
+          status: Database["public"]["Enums"]["job_status"];
+          model: string | null;
+          attempt_count: number;
+          error: string | null;
+          result: Json | null;
+          started_at: string | null;
+          finished_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          document_id: string;
+          job_type: Database["public"]["Enums"]["job_type"];
+          status?: Database["public"]["Enums"]["job_status"];
+          model?: string | null;
+          attempt_count?: number;
+          error?: string | null;
+          result?: Json | null;
+          started_at?: string | null;
+          finished_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          document_id?: string;
+          job_type?: Database["public"]["Enums"]["job_type"];
+          status?: Database["public"]["Enums"]["job_status"];
+          model?: string | null;
+          attempt_count?: number;
+          error?: string | null;
+          result?: Json | null;
+          started_at?: string | null;
+          finished_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "extraction_jobs_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       invitations: {
         Row: {
           id: string;
@@ -472,6 +524,13 @@ export type Database = {
             columns: ["document_id"];
             isOneToOne: false;
             referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leases_extraction_job_id_fkey";
+            columns: ["extraction_job_id"];
+            isOneToOne: false;
+            referencedRelation: "extraction_jobs";
             referencedColumns: ["id"];
           },
         ];
@@ -859,6 +918,13 @@ export type Database = {
             columns: ["document_id"];
             isOneToOne: false;
             referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "warranties_extraction_job_id_fkey";
+            columns: ["extraction_job_id"];
+            isOneToOne: false;
+            referencedRelation: "extraction_jobs";
             referencedColumns: ["id"];
           },
         ];

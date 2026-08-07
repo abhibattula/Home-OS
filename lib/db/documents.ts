@@ -54,6 +54,11 @@ export interface SignedUrlResult {
   error?: string;
 }
 
+/** `createDocument`'s result — the new row's id when the insert landed. */
+export interface DocumentActionState extends ActionState {
+  documentId?: string;
+}
+
 function revalidateDocuments(propertyId: string, documentId?: string): void {
   revalidatePath(`/properties/${propertyId}/documents`);
   revalidatePath(`/properties/${propertyId}`);
@@ -173,9 +178,14 @@ export async function listSharedDocuments(
  * Record an already-uploaded object. The browser puts the file in the bucket
  * (lib/utils/upload.ts) and hands the path here; this is the step that makes
  * it a document rather than an orphaned blob.
+ *
+ * Returns the new row's id so callers can chain — `createDocumentWithExtraction`
+ * (lib/db/extraction.ts) enqueues an AI job against it.
  */
-export async function createDocument(formData: FormData): Promise<ActionState> {
-  return withFormErrors(async () => {
+export async function createDocument(
+  formData: FormData,
+): Promise<DocumentActionState> {
+  return withFormErrors<DocumentActionState>(async () => {
     if (!isSupabaseConfigured()) {
       return { error: SUPABASE_NOT_CONFIGURED_MESSAGE };
     }
@@ -202,20 +212,22 @@ export async function createDocument(formData: FormData): Promise<ActionState> {
     }
 
     const { propertyId: property_id, ...document } = parsed.data;
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("documents")
-      .insert({ ...document, property_id, uploaded_by: user.id });
-    if (error) {
+      .insert({ ...document, property_id, uploaded_by: user.id })
+      .select("id")
+      .single();
+    if (error || !data) {
       return {
         error:
-          error.code === "42501"
+          error?.code === "42501"
             ? "You need to be a member of this property to upload documents."
-            : error.message,
+            : (error?.message ?? "Could not save that document."),
       };
     }
 
     revalidateDocuments(property_id);
-    return { ok: true };
+    return { ok: true, documentId: data.id };
   });
 }
 

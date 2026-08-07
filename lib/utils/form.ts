@@ -93,15 +93,19 @@ export function formCents(
 /**
  * Run a server-action body, turning `FormFieldError` into an inline form
  * error. Anything else (including Next's redirect signal) rethrows.
+ *
+ * Generic so an action may return more than `{ ok, error }` — the document
+ * upload hands back the new row's id, for instance. The cast in the catch is
+ * safe because every field an action adds on top of `ActionState` is optional.
  */
-export async function withFormErrors(
-  run: () => Promise<ActionState>,
-): Promise<ActionState> {
+export async function withFormErrors<T extends ActionState = ActionState>(
+  run: () => Promise<T>,
+): Promise<T> {
   try {
     return await run();
   } catch (error) {
     if (error instanceof FormFieldError) {
-      return { error: error.message };
+      return { error: error.message } as T;
     }
     throw error;
   }

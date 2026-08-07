@@ -4,11 +4,18 @@
  *
  * STUB STATUS: the shapes below hand-mirror contracts/ai-schemas.md. They are
  * placeholders until:
- *   - T042 lands the Zod schemas in lib/ai/schemas/ (these types are then
- *     replaced by z.infer<> exports and fixtures are parsed through them),
+ *   - the local types here are replaced by z.infer<> of the Zod schemas that
+ *     now live in lib/ai/schemas/ (T042 landed those; the fixtures parse
+ *     cleanly against them today),
  *   - T048 aligns the extraction fixtures with the sample PDFs in
  *     supabase/seed/fixtures/,
  *   - T052/T071 wire triage + the scripted assistant mock model.
+ *
+ * ⚠️ MOCK_LEASE_EXTRACTION and MOCK_WARRANTY_EXTRACTION are mirrored in
+ *    supabase/functions/process-extraction-job/index.ts, which serves them
+ *    when the worker runs with AI_MOCK=1. Deno cannot import from the Next app
+ *    tree, so the worker carries a copy — change both together, or a mocked
+ *    upload and a mocked assertion will quietly disagree.
  */
 
 // ---------------------------------------------------------------------------

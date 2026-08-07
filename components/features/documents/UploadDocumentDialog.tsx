@@ -7,11 +7,15 @@
  * server action record it. Doing it in that order means a 10 MB PDF never
  * travels through a server action, and a failed metadata save can tidy the
  * orphaned object up behind itself.
+ *
+ * The recording step also queues the AI read of a PDF (T045) — nothing to see
+ * here, because extraction is asynchronous: the review screen picks the job up
+ * from the document.
  */
 import * as React from "react";
 import { Upload } from "lucide-react";
 
-import { createDocument } from "@/lib/db/documents";
+import { createDocumentWithExtraction } from "@/lib/db/extraction";
 import { Constants } from "@/lib/db";
 import { removePropertyFile, uploadPropertyFile } from "@/lib/utils/upload";
 import {
@@ -98,7 +102,9 @@ export function UploadDocumentDialog({
       formData.set("mime_type", uploaded.mimeType);
       formData.set("size_bytes", String(uploaded.size));
 
-      const result = await createDocument(formData);
+      // Records the document and, for a PDF, queues the matching AI
+      // extraction. A queue failure never fails the upload (Constitution P3).
+      const result = await createDocumentWithExtraction(formData);
       if (result.ok) {
         setOpen(false);
         reset();

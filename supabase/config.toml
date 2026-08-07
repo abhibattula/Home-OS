@@ -374,6 +374,17 @@ authorization_url_path = "/oauth/consent"
 # Allow dynamic client registration
 allow_dynamic_registration = false
 
+# HomeOS: the async extraction worker (T044). Invoked server-to-server with
+# the service-role key — from the upload server action (fire-and-forget) and
+# from the daily cron sweep. verify_jwt stays on: the service-role key is a
+# valid JWT, and the function additionally compares the Authorization header
+# against SUPABASE_SERVICE_ROLE_KEY itself.
+# Secrets it needs: ANTHROPIC_API_KEY (omit only when AI_MOCK=1), AI_MOCK.
+# SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected by the platform.
+[functions.process-extraction-job]
+enabled = true
+verify_jwt = true
+
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.

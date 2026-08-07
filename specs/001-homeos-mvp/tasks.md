@@ -97,11 +97,11 @@
 **Goal**: Async lease/warranty extraction with citations, review/accept; doc summary + Q&A
 **Independent Test**: Upload fixture lease → live status → cited fields → edit one → accept → lease populated; AI-off path graceful (spec US3)
 
-- [ ] T041 [US3] Migration supabase/migrations/0006_jobs.sql: extraction_jobs + RLS (member-visible via document→property), documents.extracted_text/ai_summary already present — add job FK backrefs on leases/warranties; regen types; extend RLS matrix
-- [ ] T042 [P] [US3] AI schemas: lib/ai/schemas/lease-extraction.ts, warranty-extraction.ts (Cited wrapper per contracts/ai-schemas.md) + JSON-schema generation helper lib/ai/schemas/to-json-schema.ts
-- [ ] T043 [P] [US3] Prompts: lib/ai/prompts/extraction.ts (pass-1 structured, pass-2 citation verification, doc summary)
-- [ ] T044 [US3] Edge Function supabase/functions/process-extraction-job/index.ts (Deno + @anthropic-ai/sdk): download PDF → two-pass extraction → result/status/extracted_text writes → attempt/error handling; AI_MOCK fixture path
-- [ ] T045 [US3] Job orchestration: server action createDocumentWithExtraction in lib/db/extraction.ts (insert document + queued job + fire-and-forget invoke), cron sweep step in app/api/cron/daily/route.ts (stuck >10min re-invoke, attempts ≤3)
+- [x] T041 [US3] Migration supabase/migrations/0006_jobs.sql: extraction_jobs + RLS (member-visible via document→property), documents.extracted_text/ai_summary already present — add job FK backrefs on leases/warranties; regen types; extend RLS matrix
+- [x] T042 [P] [US3] AI schemas: lib/ai/schemas/lease-extraction.ts, warranty-extraction.ts (Cited wrapper per contracts/ai-schemas.md) + JSON-schema generation helper lib/ai/schemas/to-json-schema.ts
+- [x] T043 [P] [US3] Prompts: lib/ai/prompts/extraction.ts (pass-1 structured, pass-2 citation verification, doc summary)
+- [x] T044 [US3] Edge Function supabase/functions/process-extraction-job/index.ts (Deno + @anthropic-ai/sdk): download PDF → two-pass extraction → result/status/extracted_text writes → attempt/error handling; AI_MOCK fixture path
+- [x] T045 [US3] Job orchestration: server action createDocumentWithExtraction in lib/db/extraction.ts (insert document + queued job + fire-and-forget invoke), cron sweep step in app/api/cron/daily/route.ts (stuck >10min re-invoke, attempts ≤3)
 - [ ] T046 [US3] Review UI: app/(dashboard)/properties/[propertyId]/leases/[leaseId]/review/page.tsx — live status via postgres_changes, per-field value+confidence+quote, edit-before-accept, Accept server action copying to leases/warranties (+extraction_job_id stamp); Retry button on failed jobs
 - [ ] T047 [P] [US3] Doc summary + Q&A: POST app/api/documents/[id]/qa/route.ts (grounded in extracted_text/ai_summary; "not in document" contract), summary display + ask box in documents/[documentId]/page.tsx
 - [ ] T048 [P] [US3] Fixtures: supabase/seed/fixtures/sample-lease.pdf + sample-warranty.pdf + matching mock fixtures in lib/ai/mock.ts

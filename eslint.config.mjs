@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    // Deno, not Node: `npm:` specifiers and the Deno global are invalid here
+    // but correct there. Deno's own tooling lints and type-checks it.
+    "supabase/functions/**",
   ]),
 ]);
 
