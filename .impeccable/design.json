@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-07T00:00:00.000Z",
+  "title": "Design System: HomeOS",
+  "extensions": {
+    "colorMeta": {
+      "cedar": {
+        "role": "primary",
+        "displayName": "Cedar Green",
+        "canonical": "#2f5d50",
+        "tonalRamp": [
+          "oklch(0.15 0.052 168)",
+          "oklch(0.26 0.052 168)",
+          "oklch(0.37 0.052 168)",
+          "oklch(0.428 0.052 168)",
+          "oklch(0.54 0.048 168)",
+          "oklch(0.66 0.042 168)",
+          "oklch(0.80 0.030 168)",
+          "oklch(0.95 0.014 168)"
+        ]
+      },
+      "brass": {
+        "role": "secondary",
+        "displayName": "Lamplight Brass",
+        "canonical": "#c9a227",
+        "tonalRamp": [
+          "oklch(0.15 0.048 92)",
+          "oklch(0.27 0.070 92)",
+          "oklch(0.39 0.092 92)",
+          "oklch(0.51 0.112 92)",
+          "oklch(0.62 0.128 92)",
+          "oklch(0.727 0.135 92)",
+          "oklch(0.85 0.100 92)",
+          "oklch(0.95 0.048 92)"
+        ]
+      },
+      "brass-ink": {
+        "role": "secondary",
+        "displayName": "Brass Ink",
+        "canonical": "#6B5410",
+        "tonalRamp": [
+          "oklch(0.15 0.038 88)",
+          "oklch(0.25 0.056 88)",
+          "oklch(0.42 0.074 88)",
+          "oklch(0.52 0.082 88)",
+          "oklch(0.63 0.088 88)",
+          "oklch(0.74 0.078 88)",
+          "oklch(0.85 0.054 88)",
+          "oklch(0.95 0.026 88)"
+        ]
+      },
+      "espresso": {
+        "role": "neutral",
+        "displayName": "Espresso Ink",
+        "canonical": "#221b14",
+        "tonalRamp": [
+          "oklch(0.15 0.014 65)",
+          "oklch(0.223 0.014 65)",
+          "oklch(0.34 0.014 65)",
+          "oklch(0.45 0.013 65)",
+          "oklch(0.57 0.012 65)",
+          "oklch(0.69 0.011 65)",
+          "oklch(0.82 0.009 65)",
+          "oklch(0.95 0.006 65)"
+        ]
+      },
+      "plaster": {
+        "role": "neutral",
+        "displayName": "Plaster Ground",
+        "canonical": "#faf7f1",
+        "tonalRamp": [
+          "oklch(0.15 0.008 85)",
+          "oklch(0.26 0.008 85)",
+          "oklch(0.38 0.008 85)",
+          "oklch(0.50 0.008 85)",
+          "oklch(0.62 0.008 85)",
+          "oklch(0.75 0.008 85)",
+          "oklch(0.87 0.008 85)",
+          "oklch(0.973 0.008 85)"
+        ]
+      },
+      "plate-paper": {
+        "role": "neutral",
+        "displayName": "Plate Paper",
+        "canonical": "#FFFCF5",
+        "tonalRamp": [
+          "oklch(0.15 0.007 90)",
+          "oklch(0.26 0.007 90)",
+          "oklch(0.38 0.007 90)",
+          "oklch(0.50 0.007 90)",
+          "oklch(0.62 0.007 90)",
+          "oklch(0.75 0.007 90)",
+          "oklch(0.88 0.007 90)",
+          "oklch(0.988 0.007 90)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The page's one headline. Bricolage Grotesque, tight negative tracking, balanced wrap."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The closing call to action, set on cedar and capped at 18ch."
+      },
+      "title": {
+        "displayName": "Section Title",
+        "purpose": "Every section heading hanging off the drafting rail. Capped at 22ch."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "The page's one prose style; every section opens in it, capped at 62ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Table cells, plate contents, list items."
+      },
+      "caption": {
+        "displayName": "Caption / Provenance",
+        "purpose": "Provenance lines, plate detail, footer notes. Always at the 65-68% muted floor."
+      },
+      "label": {
+        "displayName": "Annotation Label",
+        "purpose": "Uppercase drafting annotation: title-block fields, pips, plate section markers, footer column heads. 0.24em tracking when set vertically down the rail."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Any number a reader could line up against another number. Tabular figures, always."
+      }
+    },
+    "shadows": [
+      {
+        "name": "thumb-lift",
+        "value": "0 2px 10px -4px rgba(34,27,20,0.5)",
+        "purpose": "The only shadow in the system. Under the primary button on the plaster ground, so the page's most important control sits slightly proud of the paper. Never available to plates, sections or any container."
+      }
+    ],
+    "motion": [
+      {
+        "name": "plan-draw",
+        "value": "@keyframes plan-draw { from { stroke-dashoffset: 1; } }",
+        "purpose": "A stroke drawing itself. Declares only a `from`, so the base style is the finished line."
+      },
+      {
+        "name": "plan-light",
+        "value": "@keyframes plan-light { from { opacity: 0; } }",
+        "purpose": "A floor, label, key or light throw arriving. `from`-only, so the implicit 100% resolves to whatever opacity the element already carries."
+      },
+      {
+        "name": "ease-draw",
+        "value": "cubic-bezier(0.22, 0.9, 0.28, 1)",
+        "purpose": "Stroke drawing. Fast out of the gate, long settle — a pen finishing a line."
+      },
+      {
+        "name": "ease-light",
+        "value": "cubic-bezier(0.33, 1, 0.68, 1)",
+        "purpose": "Light and floor washes arriving (900-1100ms)."
+      },
+      {
+        "name": "duration-control",
+        "value": "150ms",
+        "purpose": "Colour transitions on buttons and links."
+      },
+      {
+        "name": "stagger-delay",
+        "value": "--d (per-element delay in milliseconds, applied as animation-delay: calc(var(--d, 0) * 1ms))",
+        "purpose": "One stylesheet rule staggers an arbitrary plan: envelope, then partitions at 55ms apart, openings at 40-70ms, lights at 90-110ms."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce) { .plan-stroke, .plan-floor, .plan-light-spill, .plan-label, .plan-window-cut, .plan-key-ring, .plan-key-text { animation: none !important; } }",
+        "purpose": "The whole reduced-motion story. Because every keyframe is `from`-only, killing the animation leaves the finished drawing already painted."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "container", "value": "72rem (max-w-6xl)" },
+      { "name": "floor", "value": "360px — the primary action must stay above the fold here; pinned by tests/e2e/landing.spec.ts" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (on plaster)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The demo call to action. 48px because a landing page's primary action on a phone must be a thumb.",
+      "html": "<button class=\"ds-btn-primary\">Try the live demo <svg class=\"ds-btn-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></button>",
+      "css": ".ds-btn-primary { display: inline-flex; height: 48px; align-items: center; justify-content: center; gap: 8px; padding: 0 24px; border: none; border-radius: 0.625rem; background: #2f5d50; color: #faf7f1; font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; font-size: 0.95rem; font-weight: 500; letter-spacing: -0.01em; box-shadow: 0 2px 10px -4px rgba(34,27,20,0.5); transition: background-color 150ms, transform 150ms; cursor: pointer; } .ds-btn-primary:hover { background: color-mix(in oklab, #2f5d50 88%, black); } .ds-btn-primary:focus-visible { outline: 2px solid #2f5d50; outline-offset: 3px; } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-icon { width: 16px; height: 16px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The alternate action beside the demo. Hairline-bordered, no fill, no shadow.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"#\">Create an account</a>",
+      "css": ".ds-btn-secondary { display: inline-flex; height: 48px; align-items: center; justify-content: center; padding: 0 24px; border: 1px solid color-mix(in oklab, #221b14 25%, transparent); border-radius: 0.625rem; background: #faf7f1; color: #221b14; font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; font-size: 0.95rem; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; transition: border-color 150ms, background-color 150ms; } .ds-btn-secondary:hover { border-color: color-mix(in oklab, #221b14 50%, transparent); background: color-mix(in oklab, #221b14 4%, #faf7f1); } .ds-btn-secondary:focus-visible { outline: 2px solid #2f5d50; outline-offset: 3px; }"
+    },
+    {
+      "name": "Tertiary Link",
+      "kind": "nav",
+      "refersTo": "button-tertiary",
+      "description": "The underlined text link. Also the treatment for every navigational and footer link in the system.",
+      "html": "<a class=\"ds-link\" href=\"#\">or look at it from the tenant&rsquo;s side</a>",
+      "css": ".ds-link { font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; font-size: 0.875rem; color: color-mix(in oklab, #221b14 65%, transparent); text-decoration: underline; text-decoration-color: color-mix(in oklab, #221b14 25%, transparent); text-underline-offset: 4px; transition: color 150ms, text-decoration-color 150ms; } .ds-link:hover { color: #2f5d50; text-decoration-color: #2f5d50; } .ds-link:focus-visible { outline: 2px solid #2f5d50; outline-offset: 3px; border-radius: 2px; }"
+    },
+    {
+      "name": "Plate",
+      "kind": "card",
+      "refersTo": "plate",
+      "description": "The paper an authored artifact is drawn on. Square, hairline-edged, flat — not a card.",
+      "html": "<div class=\"ds-plate\"><div class=\"ds-plate-header\"><div><p class=\"ds-plate-title\">sample-lease.pdf</p><p class=\"ds-plate-detail\">Unit A &middot; 3 pages &middot; two passes, 8 fields</p></div><span class=\"ds-pip ds-pip-brass\">Waiting for you</span></div><div class=\"ds-plate-body\"><p class=\"ds-plate-value\">$1,850.00</p><div class=\"ds-quote\"><p class=\"ds-quote-text\">&ldquo;Monthly rent of $1,850.00&rdquo;</p><p class=\"ds-quote-src\">sample-lease.pdf &middot; page 1</p></div></div></div>",
+      "css": ".ds-plate { border: 1px solid color-mix(in oklab, #221b14 20%, transparent); background: #FFFCF5; color: #221b14; font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; } .ds-plate-header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; border-bottom: 1px solid color-mix(in oklab, #221b14 10%, transparent); padding: 12px 20px; } .ds-plate-title { margin: 0; font-size: 0.92rem; font-weight: 500; } .ds-plate-detail { margin: 2px 0 0; font-size: 0.78rem; color: color-mix(in oklab, #221b14 68%, transparent); } .ds-plate-body { padding: 16px 20px; } .ds-plate-value { margin: 0; font-size: 1.05rem; font-weight: 500; } .ds-quote { margin-top: 8px; border-left: 1px solid color-mix(in oklab, #2f5d50 40%, transparent); padding-left: 16px; } .ds-quote-text { margin: 0; font-size: 0.9rem; font-style: italic; line-height: 1.625; color: color-mix(in oklab, #221b14 80%, transparent); } .ds-quote-src { margin: 4px 0 0; font-size: 0.75rem; color: color-mix(in oklab, #221b14 65%, transparent); }"
+    },
+    {
+      "name": "Pip (state marker)",
+      "kind": "chip",
+      "refersTo": "pip-brass",
+      "description": "A ruled box, not a pill. Brass means waiting on you; cedar means settled.",
+      "html": "<span class=\"ds-pip ds-pip-brass\">Waiting for you</span> <span class=\"ds-pip ds-pip-cedar\">Accepted</span>",
+      "css": ".ds-pip { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; border: 1px solid; border-radius: 0; padding: 2px 8px; font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; } .ds-pip-brass { border-color: color-mix(in oklab, #c9a227 60%, transparent); background: color-mix(in oklab, #c9a227 15%, transparent); color: #6B5410; } .ds-pip-cedar { border-color: color-mix(in oklab, #2f5d50 45%, transparent); background: color-mix(in oklab, #2f5d50 10%, transparent); color: #2f5d50; }"
+    },
+    {
+      "name": "Drafting Rail",
+      "kind": "nav",
+      "refersTo": "rail-label",
+      "description": "The spine every section hangs off: a full-height hairline, a circled room key, a vertically-set room name, and a dimension tick level with the heading.",
+      "html": "<div class=\"ds-rail-row\"><div class=\"ds-rail\"><span class=\"ds-rail-stack\"><span class=\"ds-rail-mark\">1</span><span class=\"ds-rail-label\">Living room</span></span><span class=\"ds-rail-tick\" aria-hidden=\"true\"></span></div><div class=\"ds-rail-content\"><h2 class=\"ds-section-title\">Every number it reads carries the sentence it read it from</h2></div></div>",
+      "css": ".ds-rail-row { display: grid; grid-template-columns: 9rem minmax(0,1fr); font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; color: #221b14; } .ds-rail { position: relative; display: flex; justify-content: flex-end; border-right: 1px solid color-mix(in oklab, #221b14 20%, transparent); padding-right: 16px; } .ds-rail-stack { display: flex; height: fit-content; flex-direction: column; align-items: center; gap: 8px; } .ds-rail-mark { display: flex; width: 24px; height: 24px; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid color-mix(in oklab, #221b14 45%, transparent); border-radius: 9999px; font-size: 0.7rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-rail-label { writing-mode: vertical-rl; text-orientation: mixed; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; color: color-mix(in oklab, #221b14 70%, transparent); } .ds-rail-tick { position: absolute; top: 5.4rem; right: -8px; width: 16px; height: 1px; background: color-mix(in oklab, #221b14 25%, transparent); } .ds-rail-content { padding: 0 0 0 48px; } .ds-section-title { max-width: 22ch; margin: 0; font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif; font-size: clamp(1.6rem, 4.6vw, 2.6rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.028em; text-wrap: balance; }"
+    },
+    {
+      "name": "Title Block",
+      "kind": "custom",
+      "refersTo": "plate",
+      "description": "The caption a drawing carries: a top rule, then name and mode, then detail and sheet number in tabular figures.",
+      "html": "<div class=\"ds-titleblock\"><div class=\"ds-tb-row\"><p class=\"ds-tb-name\">Maple Craftsman</p><p class=\"ds-tb-mode\">Home mode</p></div><div class=\"ds-tb-row ds-tb-row-2\"><p class=\"ds-tb-detail\">6 rooms &middot; 8 appliances &middot; one furnace two years past its life</p><p class=\"ds-tb-sheet\">Sheet A-1</p></div></div>",
+      "css": ".ds-titleblock { border-top: 1px solid color-mix(in oklab, #221b14 25%, transparent); padding-top: 10px; font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; color: #221b14; } .ds-tb-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; } .ds-tb-row-2 { margin-top: 4px; } .ds-tb-name { margin: 0; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; } .ds-tb-mode { margin: 0; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #6B5410; } .ds-tb-detail { margin: 0; font-size: 0.8rem; font-variant-numeric: tabular-nums; color: color-mix(in oklab, #221b14 68%, transparent); } .ds-tb-sheet { margin: 0; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; font-variant-numeric: tabular-nums; color: color-mix(in oklab, #221b14 68%, transparent); }"
+    },
+    {
+      "name": "Floor Plan (quiet)",
+      "kind": "custom",
+      "refersTo": "plate",
+      "description": "The signature drawing at rest: semantic wall weights (envelope 7, partition 4, opening 2), a window cut in the ground colour, a door swing, a tonal floor wash and an uppercase room label. The lit, self-drawing treatment is spent twice per page; everything else is quiet.",
+      "html": "<svg class=\"ds-plan\" viewBox=\"0 0 300 220\" role=\"img\" aria-label=\"Floor plan: two rooms either side of a partition, with a window and a door swing\"><rect class=\"ds-plan-floor\" x=\"30\" y=\"30\" width=\"110\" height=\"160\"/><rect class=\"ds-plan-floor\" x=\"140\" y=\"30\" width=\"130\" height=\"160\"/><rect class=\"ds-plan-stroke ds-plan-envelope\" x=\"30\" y=\"30\" width=\"240\" height=\"160\"/><line class=\"ds-plan-stroke ds-plan-partition\" x1=\"140\" y1=\"30\" x2=\"140\" y2=\"120\"/><line class=\"ds-plan-cut\" x1=\"70\" y1=\"30\" x2=\"120\" y2=\"30\"/><line class=\"ds-plan-stroke ds-plan-window\" x1=\"70\" y1=\"30\" x2=\"120\" y2=\"30\"/><path class=\"ds-plan-stroke ds-plan-door\" d=\"M 140 155 L 140 120 M 140 120 A 35 35 0 0 1 175 155\"/><text class=\"ds-plan-label\" x=\"85\" y=\"115\" text-anchor=\"middle\">Living</text><text class=\"ds-plan-label\" x=\"205\" y=\"115\" text-anchor=\"middle\">Kitchen</text></svg>",
+      "css": ".ds-plan { width: 100%; --plan-ink: #221b14; --plan-ground: #faf7f1; --plan-tone: #c9a227; } .ds-plan-stroke { fill: none; stroke: var(--plan-ink); stroke-linecap: square; } .ds-plan-envelope { stroke-width: 7; stroke-linejoin: miter; } .ds-plan-partition { stroke-width: 4; } .ds-plan-door { stroke-width: 2; stroke-linecap: butt; } .ds-plan-window { stroke-width: 2; } .ds-plan-cut { stroke: var(--plan-ground); stroke-width: 9; stroke-linecap: butt; } .ds-plan-floor { fill: color-mix(in oklab, var(--plan-tone) 16%, transparent); } .ds-plan-label { fill: color-mix(in oklab, var(--plan-ink) 78%, transparent); font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; }"
+    },
+    {
+      "name": "Ruled Table",
+      "kind": "custom",
+      "refersTo": "plate",
+      "description": "Real tabular data in a real table. No shell, no outer border — rows separated by a hairline, baseline-aligned.",
+      "html": "<table class=\"ds-table\"><tbody><tr><th scope=\"row\">Owner</th><td>Everything on their properties, finances included.</td></tr><tr><th scope=\"row\">Tenant</th><td>Their unit. Their lease, their requests, their messages &mdash; never the money, never the neighbour.</td></tr></tbody></table>",
+      "css": ".ds-table { width: 100%; border-collapse: collapse; text-align: left; font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, sans-serif; color: #221b14; } .ds-table tr { border-top: 1px solid color-mix(in oklab, #221b14 12%, transparent); vertical-align: baseline; } .ds-table th { width: 9rem; padding: 14px 12px 14px 0; font-size: 0.95rem; font-weight: 500; white-space: nowrap; } .ds-table td { padding: 14px 0; font-size: 0.95rem; line-height: 1.625; color: color-mix(in oklab, #221b14 75%, transparent); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Drafting Sheet at Golden Hour",
+    "overview": "HomeOS is drawn, not decorated. Its surfaces behave like sheets on a drafting table: cream paper, square corners, espresso hairlines at differentiated line weights, annotations set in small uppercase alongside the drawing rather than above the prose. Nothing floats and nothing is boxed in a rounded card. Depth comes from line weight and tonal wash, the way it does on a plan.\n\nThe warmth is the other half. The palette is a house at the end of the afternoon — plaster walls, dark timber lines, one cedar-green accent, and brass used exclusively as light. This is a deliberate refusal of the cool grey-blue register the property-software category ships in: a saturated green laid on thin reads as grey, so the rental mode's floor wash is warmed toward brass rather than left cold.\n\nScope, stated plainly. The palette tokens and the two fonts are project-wide and already in use across the application. Everything else recorded here — the drafting language, the plate/rule/rail vocabulary, the plan motion, the button sizes — currently exists at full strength only on the public marketing surface, which is where this world was built. The rest of the app still runs on unthemed shadcn neutral defaults and reaches for the palette by hand; wiring the semantic variables is a later pass. Those defaults are not a design decision and are not documented here. The FloorPlan component is built to be reused by the dashboard property cards.",
+    "keyCharacteristics": [
+      "Drafting line weights, not borders: envelope 7, partition 4, opening 2, hairline 1px at 8–25% espresso.",
+      "Square by default; radius exists only on things you press.",
+      "One accent (cedar). Brass is light and mode-marking, never a UI accent.",
+      "Tabular figures on every comparable number.",
+      "Motion is CSS-only and its base state is the finished frame.",
+      "Zero client JavaScript on the marketing surface; both calls to action are plain HTML forms."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Cedar is the system's only accent. If a new element needs to be \"highlighted\", the answer is a rule, a weight change, or a tonal wash — not a second colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Brass Never Touches Cedar Rule",
+        "body": "Brass composited onto cedar goes olive, which is not a colour in this palette and not a colour light has ever been. On a cedar ground, lamplight is color-mix(in oklab, plaster 64%, brass) — lifted toward plaster with a brass cast. Brass as text on plaster darkens to Brass Ink. Brass is never laid straight over cedar.",
+        "section": "colors"
+      },
+      {
+        "name": "The Muted Floor Rule",
+        "body": "Espresso on plaster never goes below 65% opacity; plaster on cedar never below 80%. These are the floors that hold 4.5:1, verified at Lighthouse accessibility 100 on the production build. 68% is the working default for supporting text; 75–80% for secondary prose.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Any number a reader could line up against another number is set in tabular figures: ledger amounts, calendar dates, room keys, sheet numbers, title-block details. Money is integer cents in the data and tabular on screen so a column adds up visually as well as arithmetically.",
+        "section": "typography"
+      },
+      {
+        "name": "The Annotation, Not Eyebrow Rule",
+        "body": "Section identity is set vertically down the drafting rail, where it belongs to the drawing. A small uppercase line stacked horizontally directly above a section heading is a kicker and this system does not use one. Small uppercase labels inside a plate, a title block, a table head, or a footer column are native to the drafting language and are correct there.",
+        "section": "typography"
+      },
+      {
+        "name": "The Measure Rule",
+        "body": "Prose is capped: 62ch for lead and provenance, 58ch for inset argument, 52–54ch for hero and closing support, 46ch for the fine print under a call to action. No unmeasured paragraph.",
+        "section": "typography"
+      },
+      {
+        "name": "The Nothing Floats Rule",
+        "body": "Containers do not carry shadows. If a surface needs to separate from the page, it changes tone (plate paper over plaster) or gains a hairline — never a shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Finished-State Base Rule",
+        "body": "Every animated rule declares only a `from` keyframe, so the element's base style is the finished drawing. This is why prefers-reduced-motion needs nothing but animation: none. Any new animation in this system is authored the same way. Corollary: .plan-light-spill deliberately declares no opacity — each throw carries its rake as a presentation attribute and the implicit 100% keyframe resolves to it.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Twice Rule",
+        "body": "The lit, self-drawing treatment is spent exactly twice on a page — once at golden hour and once after dark. Every other plan is quiet. A signature used a third time is a pattern, and a pattern is not a moment.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do hang new sections off the drafting rail with a vertical room label, and give the rail stop the same numeral the room carries in the plan.",
+      "Do put authored artifacts on a Plate: plate paper, square, 20% espresso hairline, header strip with a pip.",
+      "Do set every comparable number in tabular figures.",
+      "Do keep espresso text at 65% or above on plaster and plaster at 80% or above on cedar.",
+      "Do author animations with a `from`-only keyframe so the base style is the finished state and the reduced-motion override is one line.",
+      "Do pass drawing colours and delays as CSS custom properties (--plan-ink, --plan-tone, --d) rather than branching in the component.",
+      "Do use quiet plans everywhere except the two moments a page is allowed.",
+      "Do size a marketing-surface primary action at 48px, and keep it inside the first viewport at 360px.",
+      "Do render a control that cannot perform its action as a mark, not as a button.",
+      "Do remember that py-* is logical in Tailwind v4 — on a writing-mode: vertical-rl element it becomes horizontal padding, so a vertical label's offset must live on top."
+    ],
+    "donts": [
+      "Don't put a shadow on a container. The one shadow in this system belongs to the primary button on plaster and nothing else.",
+      "Don't round a sheet. Plates, pips, title blocks and tables are square; radius is for controls, the focus ring, and round marks.",
+      "Don't stack a small uppercase kicker above a section heading. Section identity goes down the rail.",
+      "Don't lay brass directly on cedar, as fill, floor or throw. It composites to olive.",
+      "Don't introduce a second accent colour. Cedar is the only one; reach for a rule, a weight, or a tonal wash instead.",
+      "Don't use raw brass as text on plaster. Use Brass Ink.",
+      "Don't ship a stock photograph into this world. Illustrative content is drawn in the same line language as the plans.",
+      "Don't add client JavaScript to the marketing surface. Its calls to action are plain HTML forms and must keep working with scripting off."
+    ]
+  }
+}

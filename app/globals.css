@@ -137,3 +137,200 @@
     @apply font-sans;
     }
 }
+
+/* ==========================================================================
+   Floor-plan signature — the drawing that draws itself, then lights up.
+   Used by the landing hero (M8) and, later, the property cards (T081).
+
+   Every rule's *base* state is the finished drawing; the keyframes only
+   declare a `from`, so the browser interpolates back to the base style. That
+   is what makes the reduced-motion override below a one-liner: kill the
+   animation and the finished drawing is already what is painted.
+   ========================================================================== */
+@layer components {
+    .plan-stroke {
+        fill: none;
+        stroke: var(--plan-ink, var(--color-espresso));
+        stroke-linecap: square;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+        animation: plan-draw var(--dur, 700ms) cubic-bezier(0.22, 0.9, 0.28, 1)
+            both;
+        animation-delay: calc(var(--d, 0) * 1ms);
+    }
+
+    .plan-envelope {
+        stroke-width: 7;
+        stroke-linejoin: miter;
+    }
+
+    .plan-partition {
+        stroke-width: 4;
+    }
+
+    .plan-door,
+    .plan-tread {
+        stroke-width: 2;
+        stroke-linecap: butt;
+    }
+
+    .plan-window {
+        stroke-width: 2;
+    }
+
+    /* Erases the envelope where an opening sits, so the pane reads as a gap. */
+    .plan-window-cut {
+        stroke: var(--plan-ground, var(--color-plaster));
+        stroke-width: 9;
+        stroke-linecap: butt;
+        opacity: 1;
+        animation: plan-light 260ms linear both;
+        animation-delay: calc(var(--d, 0) * 1ms);
+    }
+
+    .plan-floor {
+        fill: var(
+            --plan-floor-fill,
+            color-mix(in oklab, var(--plan-tone) 16%, transparent)
+        );
+        opacity: 1;
+        animation: plan-light 900ms cubic-bezier(0.33, 1, 0.68, 1) both;
+        animation-delay: calc(var(--d, 0) * 1ms);
+    }
+
+    /* No `opacity` here on purpose: each throw carries its own rake value as a
+       presentation attribute, and the keyframe's implicit 100% resolves to it. */
+    .plan-light-spill {
+        animation: plan-light 1100ms cubic-bezier(0.33, 1, 0.68, 1) both;
+        animation-delay: calc(var(--d, 0) * 1ms);
+    }
+
+    /* The key marker that ties a rail stop to a room in the drawing. */
+    .plan-key-ring {
+        fill: var(--plan-ground, var(--color-plaster));
+        stroke: var(--plan-ink, var(--color-espresso));
+        stroke-width: 1.6;
+        opacity: 1;
+        animation: plan-light 600ms ease-out both;
+        animation-delay: calc(var(--d, 0) * 1ms);
+    }
+
+    .plan-key-text {
+        fill: var(--plan-ink, var(--color-espresso));
+        font-family: var(--font-sans);
+        /* impeccable-disable-next-line design-system-font-size -- plan units, not page pixels: see DESIGN.md "Drawing lettering" */
+        font-size: 17px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        opacity: 1;
+        animation: plan-light 600ms ease-out both;
+        animation-delay: calc(var(--d, 0) * 1ms);
+    }
+
+    /* A key plan: drawn and lit, but neither drawing itself nor lighting up. */
+    .plan-quiet .plan-stroke,
+    .plan-quiet .plan-floor,
+    .plan-quiet .plan-label,
+    .plan-quiet .plan-window-cut,
+    .plan-quiet .plan-key-ring,
+    .plan-quiet .plan-key-text {
+        animation: none;
+    }
+
+    .plan-label {
+        fill: color-mix(
+            in oklab,
+            var(--plan-ink, var(--color-espresso)) 78%,
+            transparent
+        );
+        font-family: var(--font-sans);
+        /* impeccable-disable-next-line design-system-font-size -- plan units, not page pixels: see DESIGN.md "Drawing lettering" */
+        font-size: 19px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        opacity: 1;
+        animation: plan-light 700ms ease-out both;
+        animation-delay: calc(var(--d, 0) * 1ms);
+    }
+
+    .plan-meta {
+        fill: color-mix(
+            in oklab,
+            var(--plan-ink, var(--color-espresso)) 68%,
+            transparent
+        );
+        /* impeccable-disable-next-line design-system-font-size -- plan units, not page pixels: see DESIGN.md "Drawing lettering" */
+        font-size: 15px;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        text-transform: none;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@keyframes plan-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+@keyframes plan-light {
+    from {
+        opacity: 0;
+    }
+}
+
+/* ==========================================================================
+   Landing surface. Scoped to `.landing` so the app shells keep their own
+   chrome; these are the browser surfaces the palette would otherwise leave
+   at their defaults.
+   ========================================================================== */
+@layer components {
+    .landing {
+        color-scheme: light;
+        scrollbar-color: color-mix(in oklab, var(--color-espresso) 28%, transparent)
+            var(--color-plaster);
+    }
+
+    .landing ::selection {
+        background: color-mix(in oklab, var(--color-cedar) 22%, transparent);
+        color: var(--color-espresso);
+    }
+
+    .landing :focus-visible {
+        outline: 2px solid var(--color-cedar);
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+
+    .landing-on-cedar ::selection {
+        background: color-mix(in oklab, var(--color-brass) 45%, transparent);
+        color: var(--color-plaster);
+    }
+
+    .landing-on-cedar :focus-visible {
+        outline-color: var(--color-brass);
+    }
+
+    /* The drafting rail: the wall line every section hangs off. */
+    .rail-label {
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .plan-stroke,
+    .plan-floor,
+    .plan-light-spill,
+    .plan-label,
+    .plan-window-cut,
+    .plan-key-ring,
+    .plan-key-text {
+        animation: none !important;
+    }
+}

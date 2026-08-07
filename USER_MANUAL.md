@@ -366,6 +366,7 @@ share the app's own date arithmetic and AI fixtures.
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Optional. Web-push key pair (`npx web-push generate-vapid-keys`). Without them the Settings toggle says push is not configured and only in-app notifications are delivered |
 | `VAPID_SUBJECT` | Optional. The `mailto:`/`https:` contact a push service can use to reach you |
 | `NEXT_PUBLIC_SITE_URL` | Used to build links in emails |
+| `NEXT_PUBLIC_REPO_URL` | Optional. Where the source lives. Set it and the landing page footer links its document list; unset, the same documents are listed with their repository paths |
 
 ### 5.6 Deploying
 

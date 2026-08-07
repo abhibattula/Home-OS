@@ -40,3 +40,6 @@ yarn-error.log*
 supabase/.branches
 supabase/.temp
 supabase/.env
+
+# impeccable design hook cache (the surface briefs under .impeccable/surfaces are kept)
+.impeccable/hook.cache.json

@@ -3,9 +3,9 @@ import { Bricolage_Grotesque, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
-// Placeholder font wiring per the approved direction (Bricolage Grotesque
-// display + Schibsted Grotesk body) — final typography lands with the
-// /impeccable pass (M8).
+// Fonts for the approved "well-kept house at golden hour" direction: Bricolage
+// Grotesque for display and headings, Schibsted Grotesk for body text
+// (USER_MANUAL.md §2.3). Loaded through next/font so they self-host.
 const displayFont = Bricolage_Grotesque({
   variable: "--font-display",
   subsets: ["latin"],

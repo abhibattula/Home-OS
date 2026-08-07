@@ -184,9 +184,9 @@
 **Goal**: Marketing page that sells "one app for your home and rentals" in 30 seconds
 **Independent Test**: Value prop + working demo CTA on phone and laptop; audits ≥90 (spec US8)
 
-- [ ] T078 [US8] Run /impeccable design workflow for the landing page under the approved direction (floor-plan hero motif, cedar/brass/plaster palette, Bricolage Grotesque + Schibsted Grotesk) — produces approved comp
-- [ ] T079 [US8] Build app/(marketing)/page.tsx from the approved comp: hero, feature sections (home+rentals split, AI extraction, triage, calendar), demo CTA → /api/demo/login, sign-up CTA, footer
-- [ ] T080 [US8] Playwright tests/e2e/landing.spec.ts: CTAs work; mobile viewport renders without horizontal scroll
+- [x] T078 [US8] Run /impeccable design workflow for the landing page under the approved direction (floor-plan hero motif, cedar/brass/plaster palette, Bricolage Grotesque + Schibsted Grotesk) — produces approved comp
+- [x] T079 [US8] Build app/(marketing)/page.tsx from the approved comp: hero, feature sections (home+rentals split, AI extraction, triage, calendar), demo CTA → /api/demo/login, sign-up CTA, footer
+- [x] T080 [US8] Playwright tests/e2e/landing.spec.ts: CTAs work; mobile viewport renders without horizontal scroll
 
 **Checkpoint**: Landing → demo funnel complete
 
