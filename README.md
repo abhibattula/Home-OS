@@ -1,35 +1,116 @@
 # HomeOS
 
-One app for your home and rentals. Built with Next.js 16 + Supabase; see
-`specs/001-homeos-mvp/` for the spec, plan, and task list.
+**One app for your home and rentals.**
 
-## Local development
+Most property software picks a side: landlord tools ignore the house you live
+in, home-management apps have no idea what a lease is. HomeOS does both — with
+AI that reads your lease and cites the page it got each number from, and triages
+a maintenance photo before you have opened it.
 
-Full instructions: `specs/001-homeos-mvp/quickstart.md`.
+> 📖 **[USER_MANUAL.md](USER_MANUAL.md)** — design, architecture, how it works,
+> and how to run it. Start there.
+
+---
+
+## Quick start
+
+**Double-click `launcher.bat`** — choose **3** for first-time setup, then **1**
+to start. The browser opens by itself.
+
+<details>
+<summary>Or run it by hand</summary>
 
 ```powershell
 npm install
 
-# Local Supabase stack (Postgres + Auth + Storage + Realtime; Studio at
-# http://localhost:54323). Requires Docker Desktop and the Supabase CLI
-# (`npm i -g supabase`, or use `npx supabase`).
-supabase start
-supabase db reset          # applies migrations + local seed
+npx supabase start          # needs Docker; prints your keys
+npx supabase db reset       # applies migrations
 
 Copy-Item .env.example .env.local
-# fill NEXT_PUBLIC_SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY from `supabase status`
+# paste the printed anon + service_role keys into .env.local
 
-npm run dev                # http://localhost:3000
+npm run dev                 # http://localhost:3000
 ```
+</details>
+
+Node.js 20+ is required. Docker Desktop is needed for sign-in and saved data —
+without it every page still renders, so you can see the whole design.
+Run `.\launcher.bat doctor` to check what is installed.
+
+---
+
+## What it does
+
+| | |
+|---|---|
+| **Two modes, one app** | Properties are **Home** (rooms, appliances, warranties) or **Rental** (units, tenants, leases) — same dashboard, same tooling |
+| **Roles that mean something** | Owner, manager, tenant, family, contractor — each with a genuinely scoped experience, enforced by the database itself |
+| **AI lease extraction** | Upload a PDF; every extracted field arrives with a quoted passage and page number to review before it is saved |
+| **AI maintenance triage** | Photo plus description in, category / urgency / likely cause / first steps out |
+| **Money that adds up** | Expenses and income per property, category reports, CSV export for your accountant |
+| **One calendar** | Rent due, lease ends, warranty expiries, upkeep schedules, tasks — with email and push reminders |
+| **An assistant with a leash** | Answers from your own data; anything that writes requires your explicit approval |
+
+---
+
+## How it is built
+
+Next.js 16 · React 19 · TypeScript · Tailwind v4 · shadcn/ui · Supabase
+(Postgres, Auth, Storage, Realtime) · Claude · Resend · Vercel
+
+**Row-Level Security is the authorization layer.** Every query runs through a
+session-scoped client, and Postgres policies decide what comes back — so a bug
+in application code cannot leak another tenant's data. The AI assistant's tools
+use the same scoped client, which means prompt injection cannot cross the
+boundary either. The service-role key is importable from exactly one file.
+
+See [USER_MANUAL.md §3](USER_MANUAL.md#3-architecture) for the full picture,
+including why extraction runs as a background job and why it takes two passes.
+
+---
+
+## Status
+
+| Milestone | |
+|---|---|
+| M0 Foundation, tooling, deploy skeleton | ✅ |
+| M1 Auth, properties, membership, RLS core | ✅ |
+| M2 Units, leases, appliances, documents, money | 🔨 |
+| M3–M8 AI pipeline · maintenance · calendar · assistant · demo · polish | ⏳ |
+
+Working today: sign-up and sign-in (password and Google), Home and Rental
+property creation, role-based invitations, member management, dashboard and
+portal shells, and the complete database security layer.
+
+The authorization matrix (32 tests, every role against every table) is written
+but not yet executed — it needs a running database. Until then the security
+model is reviewed, not certified.
+
+---
 
 ## Commands
 
 | Command | Purpose |
 |---|---|
-| `npm run dev` | Dev server |
+| `npm run dev` | Development server |
 | `npm run build` | Production build |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run test` | Vitest unit suite |
-| `npm run test:rls` | RLS matrix vs local Supabase |
-| `npm run e2e` | Playwright smoke (`AI_MOCK=1`) |
+| `npm run typecheck` | TypeScript, no emit |
+| `npm run test` | Unit tests |
+| `npm run test:rls` | Authorization matrix — skips loudly without a database |
+| `npm run e2e` | Playwright journeys (AI mocked) |
+
+Or `.\launcher.bat check` to run lint, types, tests, and build in sequence.
+
+---
+
+## Documentation
+
+| | |
+|---|---|
+| [USER_MANUAL.md](USER_MANUAL.md) | Design, architecture, how it works, how to run |
+| [specs/001-homeos-mvp/spec.md](specs/001-homeos-mvp/spec.md) | What is being built — 8 user stories, 38 requirements |
+| [specs/001-homeos-mvp/plan.md](specs/001-homeos-mvp/plan.md) | Stack, structure, milestones |
+| [specs/001-homeos-mvp/data-model.md](specs/001-homeos-mvp/data-model.md) | Tables, enums, RLS strategy |
+| [specs/001-homeos-mvp/research.md](specs/001-homeos-mvp/research.md) | Why each decision was made |
+| [.specify/memory/constitution.md](.specify/memory/constitution.md) | The five rules governing the build |
