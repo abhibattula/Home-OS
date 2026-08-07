@@ -902,6 +902,15 @@ create policy "maintenance_requests_delete_owner_manager"
 -- path authorizes through RLS policies on `realtime.messages`, which are NOT
 -- created here — add them alongside the client, so the policy and the topic
 -- name it authorizes are written together.
+--
+-- SEAM CLOSED (T055): the client took the `postgres_changes` path —
+-- components/features/messaging/Thread.tsx subscribes to INSERTs on
+-- public.messages filtered by thread_id, and the unread bell subscribes
+-- unfiltered. Publication membership above is therefore the whole story: no
+-- `realtime.messages` policies exist or are needed, because a subscriber is
+-- authorized by the very same SELECT policy that guards the history it is
+-- watching, rather than by a second, parallel rule on a topic name that could
+-- drift away from it.
 -- ---------------------------------------------------------------------------
 
 do $$

@@ -34,6 +34,18 @@ export function roleLabel(role: string): string {
 }
 
 /**
+ * How a person is named on screen: their name, else their email, else a
+ * neutral stand-in. A profile can be null when RLS hides it (a sender who
+ * shares no property with the reader), which must never render as "null".
+ */
+export function personName(
+  profile: { full_name?: string | null; email?: string | null } | null,
+  fallback = "Someone",
+): string {
+  return profile?.full_name?.trim() || profile?.email?.trim() || fallback;
+}
+
+/**
  * "2026-03-01" → "Mar 1, 2026". Formatted in UTC so a `date` column never
  * drifts a day backwards for viewers west of Greenwich.
  */
@@ -46,6 +58,58 @@ export function formatIsoDate(iso: string, locale = "en-US"): string {
     day: "numeric",
     timeZone: "UTC",
   }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+/**
+ * Age of a timestamptz, in the words a person would use: "just now", "4h ago",
+ * "3d ago", and a plain date once it stops being news (T054 request rows,
+ * T055 thread previews).
+ *
+ * Rendered on the server, where "now" is the render time — never inside a
+ * client component that would re-hydrate to a different answer.
+ */
+export function formatRelativeTime(iso: string, now: Date = new Date()): string {
+  const then = new Date(iso).getTime();
+  if (!Number.isFinite(then)) return iso;
+
+  const seconds = Math.round((now.getTime() - then) / 1000);
+  if (seconds < 45) return "just now";
+  if (seconds < 3600) return `${Math.max(1, Math.round(seconds / 60))}m ago`;
+  if (seconds < 86_400) return `${Math.round(seconds / 3600)}h ago`;
+  if (seconds < 604_800) return `${Math.round(seconds / 86_400)}d ago`;
+  return formatIsoDate(iso.slice(0, 10));
+}
+
+/** "2:45 PM" — the clock beside a chat message. */
+export function formatClockTime(iso: string, locale = "en-US"): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+/** "Today" / "Yesterday" / "Mar 3, 2026" — the separator between message days. */
+export function formatDayHeading(
+  iso: string,
+  now: Date = new Date(),
+  locale = "en-US",
+): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+
+  const startOf = (value: Date) =>
+    new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
+  const days = Math.round((startOf(now) - startOf(date)) / 86_400_000);
+  if (days === 0) return "Today";
+  if (days === 1) return "Yesterday";
+
+  return new Intl.DateTimeFormat(locale, {
+    year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(date);
 }
 
 /** Rent-due day as an ordinal: 1 → "1st", 22 → "22nd". */

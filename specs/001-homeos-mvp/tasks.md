@@ -120,10 +120,10 @@
 - [x] T051 [US4] Migration supabase/migrations/0007_maintenance_chat.sql: threads, thread_participants, messages, maintenance_requests + RLS (tenant own-unit scope; participant-scoped messages) + BEFORE UPDATE status/assignment trigger (contractor may advance own assignment) + Realtime Broadcast authorization policies; regen types; extend RLS matrix (incl. tenant status-change denial)
 - [x] T052 [P] [US4] Triage: lib/ai/schemas/triage.ts + lib/ai/prompts/triage.ts + POST app/api/ai/triage/route.ts (Haiku, images via signed URLs, persists ai_triage + category/priority defaults, emergency → owner notification; failure leaves request usable)
 - [x] T053 [US4] Request creation: lib/validators/maintenance.ts, lib/db/maintenance.ts (create request + thread + participants atomically), submit forms in app/(portal)/portal/[propertyId]/maintenance/new/page.tsx and dashboard equivalent (photos via lib/utils/upload.ts)
-- [ ] T054 [US4] Request management: app/(dashboard)/properties/[propertyId]/maintenance/page.tsx (list/filters) + [requestId]/page.tsx (triage card accept/override, assign member/contractor, status stepper); portal read view app/(portal)/portal/[propertyId]/maintenance/page.tsx + [requestId]
-- [ ] T055 [US4] Realtime chat: components/features/messaging/Thread.tsx (Broadcast subscribe + history from messages, optimistic send), unread badges via thread_participants.last_read_at in components/layout/NotificationBell.tsx and list rows; wire into request detail + messages/[threadId] pages (dashboard + portal)
-- [ ] T056 [P] [US4] Vitest: triage schema + priority mapping in tests/unit/triage.test.ts
-- [ ] T057 [US4] Playwright tests/e2e/maintenance.spec.ts (two contexts): submit w/ photo → triage card (mock) → assign → live message both directions → unread badge increments/clears; tenant status PATCH denied
+- [x] T054 [US4] Request management: app/(dashboard)/properties/[propertyId]/maintenance/page.tsx (list/filters) + [requestId]/page.tsx (triage card accept/override, assign member/contractor, status stepper); portal read view app/(portal)/portal/[propertyId]/maintenance/page.tsx + [requestId]
+- [x] T055 [US4] Realtime chat: components/features/messaging/Thread.tsx (Broadcast subscribe + history from messages, optimistic send), unread badges via thread_participants.last_read_at in components/layout/NotificationBell.tsx and list rows; wire into request detail + messages/[threadId] pages (dashboard + portal)
+- [x] T056 [P] [US4] Vitest: triage schema + priority mapping in tests/unit/triage.test.ts
+- [x] T057 [US4] Playwright tests/e2e/maintenance.spec.ts (two contexts): submit w/ photo → triage card (mock) → assign → live message both directions → unread badge increments/clears; tenant status PATCH denied
 
 **Checkpoint**: The leak-photo → triage → assign → chat story is demoable live
 

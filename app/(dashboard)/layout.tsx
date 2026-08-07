@@ -6,10 +6,12 @@ import {
   managedMemberships,
   portalMemberships,
 } from "@/lib/db/memberships";
+import { unreadTotal } from "@/lib/db/messages";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { BottomTabBar } from "@/components/layout/BottomTabBar";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { UserMenu } from "@/components/layout/UserMenu";
 
 /**
@@ -44,11 +46,10 @@ export default async function DashboardLayout({
     redirect(`/portal/${portal[0].property.id}`);
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, email")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, unread] = await Promise.all([
+    supabase.from("profiles").select("full_name, email").eq("id", user.id).maybeSingle(),
+    unreadTotal(),
+  ]);
 
   const properties = managed.map((m) => ({
     id: m.property.id,
@@ -68,10 +69,13 @@ export default async function DashboardLayout({
           >
             Home<span className="text-cedar">OS</span>
           </Link>
-          <UserMenu
-            name={profile?.full_name ?? null}
-            email={profile?.email ?? user.email ?? null}
-          />
+          <div className="flex items-center gap-1">
+            <NotificationBell unread={unread} href="/messages" />
+            <UserMenu
+              name={profile?.full_name ?? null}
+              email={profile?.email ?? user.email ?? null}
+            />
+          </div>
         </header>
 
         <main className="mx-auto w-full max-w-6xl px-4 py-6 pb-24 md:px-8 md:py-8">

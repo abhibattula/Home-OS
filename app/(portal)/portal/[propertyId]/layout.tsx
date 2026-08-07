@@ -6,9 +6,11 @@ import {
   managedMemberships,
   resolvePostAuthDestination,
 } from "@/lib/db/memberships";
+import { unreadTotal } from "@/lib/db/messages";
 import { roleLabel } from "@/lib/utils/format";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 import { PortalNav } from "@/components/layout/PortalNav";
 import { UserMenu } from "@/components/layout/UserMenu";
 import { Badge } from "@/components/ui/badge";
@@ -50,11 +52,10 @@ export default async function PortalLayout({
     redirect(`/properties/${propertyId}`);
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, email")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [{ data: profile }, unread] = await Promise.all([
+    supabase.from("profiles").select("full_name, email").eq("id", user.id).maybeSingle(),
+    unreadTotal(),
+  ]);
 
   return (
     <div className="min-h-screen bg-plaster">
@@ -67,6 +68,10 @@ export default async function PortalLayout({
           </div>
           <div className="flex items-center gap-2">
             <Badge variant="secondary">{roleLabel(membership.role)}</Badge>
+            <NotificationBell
+              unread={unread}
+              href={`/portal/${propertyId}/messages`}
+            />
             <UserMenu
               name={profile?.full_name ?? null}
               email={profile?.email ?? user.email ?? null}

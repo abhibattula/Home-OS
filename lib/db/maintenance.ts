@@ -44,7 +44,12 @@ import {
   withFormErrors,
   type ActionState,
 } from "@/lib/utils/form";
-import { maintenanceRequestCreate } from "@/lib/validators/maintenance";
+import {
+  canTransitionRequest,
+  maintenanceRequestCreate,
+  maintenanceRequestUpdate,
+  REQUEST_STATUS_LABELS,
+} from "@/lib/validators/maintenance";
 
 /** Same bucket as lib/utils/upload.ts; the server never guesses it. */
 const BUCKET = "property-files";
@@ -54,6 +59,28 @@ const PHOTO_URL_TTL_SECONDS = 300;
 
 const NO_ACCESS =
   "You need to be a member of this property to report a maintenance issue.";
+
+/**
+ * What 0007_maintenance_chat.sql says when a caller reaches for a column that
+ * is not theirs — `guard_request_workflow_columns` raises 42501, and the
+ * status state machine raises 23514. Both arrive as ordinary PostgREST errors,
+ * and both deserve a sentence rather than a SQLSTATE (precedent:
+ * `leaseErrorMessage` in lib/db/leases.ts).
+ */
+const NO_WORKFLOW_ACCESS =
+  "Only an owner or manager can change a request's status, priority or assignment — an assigned contractor can move their own job forward.";
+
+function maintenanceErrorMessage(
+  error: { code?: string; message: string } | null,
+  fallback: string,
+): string {
+  if (!error) return fallback;
+  if (error.code === "42501") return NO_WORKFLOW_ACCESS;
+  if (error.code === "23514") {
+    return "That is not a step this request can take from where it is now.";
+  }
+  return error.message || fallback;
+}
 
 export interface MaintenanceRequestDetail extends Tables<"maintenance_requests"> {
   unit: Pick<Tables<"units">, "id" | "name"> | null;
@@ -108,6 +135,25 @@ export async function listMaintenanceRequests(
     .order("created_at", { ascending: false });
   if (error || !data) return [];
   return data as unknown as MaintenanceRequestDetail[];
+}
+
+/**
+ * How many requests on this property are still live — the "Open items" figure
+ * on the property overview. Anything not completed and not cancelled counts,
+ * because that is exactly the set somebody still has to do something about.
+ */
+export async function countOpenMaintenanceRequests(
+  propertyId: string,
+): Promise<number> {
+  if (!isSupabaseConfigured()) return 0;
+  const supabase = await createClient();
+  const { count, error } = await supabase
+    .from("maintenance_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("property_id", propertyId)
+    .in("status", ["open", "assigned", "in_progress"]);
+  if (error) return 0;
+  return count ?? 0;
 }
 
 /** One request, or null when RLS hides it. */
@@ -241,6 +287,187 @@ function dispatchTriage(requestId: string): void {
     // Called outside a request (a direct invocation, say). Nothing to defer
     // into, and nothing here is worth failing a submitted request over.
   }
+}
+
+// ---------------------------------------------------------------------------
+// Workflow (T054) — status, assignment, and the owner's verdict on the triage
+//
+// None of these actions checks a role. The database does: the UPDATE policies
+// admit owner|manager and the assigned party, and
+// guard_request_workflow_columns() decides which columns each of them may
+// actually move. What lives here is the sentence a refusal turns into, and the
+// one thing SQL cannot do — pick the status an assignment implies.
+// ---------------------------------------------------------------------------
+
+/**
+ * Move a request along the state machine. The reachable targets are already
+ * greyed out in the UI (REQUEST_TRANSITIONS), so this check is the honest
+ * second one: a stale page must not be able to post a step the database would
+ * refuse and leave the user staring at a SQLSTATE.
+ */
+export async function updateRequestStatus(
+  formData: FormData,
+): Promise<ActionState> {
+  return withFormErrors(async () => {
+    if (!isSupabaseConfigured()) {
+      return { error: SUPABASE_NOT_CONFIGURED_MESSAGE };
+    }
+
+    const parsed = maintenanceRequestUpdate.safeParse({
+      id: formString(formData, "id"),
+      status: formString(formData, "status"),
+    });
+    if (!parsed.success || !parsed.data.status) {
+      return {
+        error: parsed.success
+          ? "Which status should this request move to?"
+          : parsed.error.issues[0].message,
+      };
+    }
+
+    const supabase = await createClient();
+    const { data: current } = await supabase
+      .from("maintenance_requests")
+      .select("id, property_id, status")
+      .eq("id", parsed.data.id)
+      .maybeSingle();
+    if (!current) {
+      return { error: "That request is no longer available." };
+    }
+    if (!canTransitionRequest(current.status, parsed.data.status)) {
+      return {
+        error: `A ${REQUEST_STATUS_LABELS[current.status].toLowerCase()} request cannot become ${REQUEST_STATUS_LABELS[
+          parsed.data.status
+        ].toLowerCase()}.`,
+      };
+    }
+
+    const { data, error } = await supabase
+      .from("maintenance_requests")
+      .update({ status: parsed.data.status })
+      .eq("id", parsed.data.id)
+      .select("id");
+    if (error || !data || data.length === 0) {
+      return {
+        error: maintenanceErrorMessage(error, NO_WORKFLOW_ACCESS),
+      };
+    }
+
+    revalidateMaintenance(current.property_id, parsed.data.id);
+    return { ok: true };
+  });
+}
+
+/**
+ * Hand the work to somebody: a member of the property, a contractor from the
+ * caller's own directory, or nobody. The two columns are mutually exclusive by
+ * intent — a job has one owner — and the form sends one `assignee` value that
+ * says which kind it is.
+ *
+ * Assigning an open request also moves it to `assigned`, because that is what
+ * assigning it means; the seat in the conversation is the database's job
+ * (seat_maintenance_assignee, 0007) and is deliberately not repeated here.
+ */
+export async function assignMaintenanceRequest(
+  formData: FormData,
+): Promise<ActionState> {
+  return withFormErrors(async () => {
+    if (!isSupabaseConfigured()) {
+      return { error: SUPABASE_NOT_CONFIGURED_MESSAGE };
+    }
+
+    const assignee = formString(formData, "assignee");
+    const [kind, id] = assignee.includes(":")
+      ? assignee.split(":", 2)
+      : ["none", ""];
+
+    const parsed = maintenanceRequestUpdate.safeParse({
+      id: formString(formData, "id"),
+      assigned_member_id: kind === "member" ? id : null,
+      assigned_contractor_id: kind === "contractor" ? id : null,
+    });
+    if (!parsed.success) {
+      return { error: parsed.error.issues[0].message };
+    }
+
+    const supabase = await createClient();
+    const { data: current } = await supabase
+      .from("maintenance_requests")
+      .select("id, property_id, status")
+      .eq("id", parsed.data.id)
+      .maybeSingle();
+    if (!current) {
+      return { error: "That request is no longer available." };
+    }
+
+    const assigning =
+      parsed.data.assigned_member_id !== null ||
+      parsed.data.assigned_contractor_id !== null;
+
+    const { data, error } = await supabase
+      .from("maintenance_requests")
+      .update({
+        assigned_member_id: parsed.data.assigned_member_id,
+        assigned_contractor_id: parsed.data.assigned_contractor_id,
+        ...(assigning && current.status === "open"
+          ? { status: "assigned" as const }
+          : {}),
+      })
+      .eq("id", parsed.data.id)
+      .select("id");
+    if (error || !data || data.length === 0) {
+      return { error: maintenanceErrorMessage(error, NO_WORKFLOW_ACCESS) };
+    }
+
+    revalidateMaintenance(current.property_id, parsed.data.id);
+    return { ok: true };
+  });
+}
+
+/**
+ * Accept or override what the model suggested. The triage payload itself is
+ * left exactly as it was written — it is a record of what the model said, and
+ * the owner's verdict lives in `category` and `priority`, which are the two
+ * columns the rest of the app actually reads.
+ */
+export async function classifyMaintenanceRequest(
+  formData: FormData,
+): Promise<ActionState> {
+  return withFormErrors(async () => {
+    if (!isSupabaseConfigured()) {
+      return { error: SUPABASE_NOT_CONFIGURED_MESSAGE };
+    }
+
+    const parsed = maintenanceRequestUpdate.safeParse({
+      id: formString(formData, "id"),
+      category: formString(formData, "category"),
+      priority: formString(formData, "priority"),
+    });
+    if (!parsed.success || !parsed.data.category || !parsed.data.priority) {
+      return {
+        error: parsed.success
+          ? "Pick a kind of problem and how urgent it is."
+          : parsed.error.issues[0].message,
+      };
+    }
+
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("maintenance_requests")
+      .update({
+        category: parsed.data.category,
+        priority: parsed.data.priority,
+      })
+      .eq("id", parsed.data.id)
+      .select("id, property_id")
+      .maybeSingle();
+    if (error || !data) {
+      return { error: maintenanceErrorMessage(error, NO_WORKFLOW_ACCESS) };
+    }
+
+    revalidateMaintenance(data.property_id, data.id);
+    return { ok: true };
+  });
 }
 
 // ---------------------------------------------------------------------------

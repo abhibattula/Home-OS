@@ -4,6 +4,7 @@ import { MapPin } from "lucide-react";
 import { listAppliances } from "@/lib/db/appliances";
 import { listDocuments } from "@/lib/db/documents";
 import { getExpenseReport } from "@/lib/db/expenses";
+import { countOpenMaintenanceRequests } from "@/lib/db/maintenance";
 import { getMembershipForProperty, MANAGEMENT_ROLES } from "@/lib/db/memberships";
 import { listPropertyMembers } from "@/lib/db/members";
 import { listRooms, listUnits } from "@/lib/db/structure";
@@ -48,21 +49,29 @@ export default async function PropertyOverviewPage({
   const property = membership.property;
   const rental = property.mode === "rental";
   const yearToDate = resolveReportRange({ period: "ytd" });
-  const [members, structure, activeLeases, appliances, documents, money] =
-    await Promise.all([
-      listPropertyMembers(supabase, propertyId),
-      rental ? listUnits(propertyId) : listRooms(propertyId),
-      rental
-        ? supabase
-            .from("leases")
-            .select("id", { count: "exact", head: true })
-            .eq("property_id", propertyId)
-            .eq("status", "active")
-        : Promise.resolve({ count: 0 }),
-      listAppliances(propertyId),
-      listDocuments(propertyId),
-      getExpenseReport(propertyId, yearToDate),
-    ]);
+  const [
+    members,
+    structure,
+    activeLeases,
+    appliances,
+    documents,
+    money,
+    openRequests,
+  ] = await Promise.all([
+    listPropertyMembers(supabase, propertyId),
+    rental ? listUnits(propertyId) : listRooms(propertyId),
+    rental
+      ? supabase
+          .from("leases")
+          .select("id", { count: "exact", head: true })
+          .eq("property_id", propertyId)
+          .eq("status", "active")
+      : Promise.resolve({ count: 0 }),
+    listAppliances(propertyId),
+    listDocuments(propertyId),
+    getExpenseReport(propertyId, yearToDate),
+    countOpenMaintenanceRequests(propertyId),
+  ]);
   const address = formatAddress(property);
 
   const pastExpected = appliances.filter(
@@ -108,7 +117,14 @@ export default async function PropertyOverviewPage({
           : `Net ${net < 0 ? "−" : "+"}${formatCents(Math.abs(net))} year to date`,
     },
     { label: "Members", value: String(members.length), hint: "Manage in Settings" },
-    { label: "Open items", value: "0", hint: "Maintenance arrives in US4" },
+    {
+      label: "Open items",
+      value: String(openRequests),
+      hint:
+        openRequests === 0
+          ? "No maintenance outstanding"
+          : "Maintenance requests still to close",
+    },
   ];
 
   return (

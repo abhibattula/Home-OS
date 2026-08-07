@@ -49,8 +49,8 @@ export default async function PortalOverviewPage({
       title: "Maintenance",
       description:
         membership.role === "contractor"
-          ? "Jobs assigned to you will appear here (US4)."
-          : "Report an issue with photos and track it here (US4).",
+          ? "Jobs assigned to you appear on the Maintenance tab."
+          : "Report an issue with photos and follow it on the Maintenance tab.",
     },
     {
       icon: FileText,
@@ -63,7 +63,8 @@ export default async function PortalOverviewPage({
     {
       icon: MessageSquare,
       title: "Messages",
-      description: "Chat with the property manager, live (US4).",
+      description:
+        "Chat with whoever looks after this property — messages arrive live.",
     },
   ];
 
