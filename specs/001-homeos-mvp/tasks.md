@@ -170,10 +170,10 @@
 **Goal**: Seeded demo world + one-click login + nightly reset
 **Independent Test**: Incognito → demo button → populated dashboard; both personas; double reset no duplicates (spec US7)
 
-- [ ] T074 [US7] Seeder supabase/seed/seed-demo.ts (admin client): demo.owner/demo.tenant users (is_demo app_metadata), Maple Craftsman home world + Birchwood Duplex rental world per plan (rooms, appliances+warranty w/ pre-run extraction on fixture PDF, leases incl. one ending +45d, 2 open + 5 historical requests w/ triage + chat, 12mo income/expenses, schedules, contractor) — all dates relative to now(); npm run seed:demo script
-- [ ] T075 [US7] Reset routine lib/db/demo-reset.ts (delete by is_demo cascade + storage prefix purge + reseed, idempotent) wired into POST app/api/demo/reset/route.ts (CRON_SECRET) and the daily cron step
-- [ ] T076 [US7] One-click login: POST app/api/demo/login/route.ts (server-side signInWithPassword, persona param, IP rate-limit) + "Try the live demo" card on login page + amber demo banner in both shells + credential-change block for is_demo users in settings actions
-- [ ] T077 [US7] Playwright tests/e2e/demo.spec.ts: demo button → populated dashboard, all nav items non-empty for both personas; reset twice → no duplicates
+- [x] T074 [US7] Seeder supabase/seed/seed-demo.ts (admin client): demo.owner/demo.tenant users (is_demo app_metadata), Maple Craftsman home world + Birchwood Duplex rental world per plan (rooms, appliances+warranty w/ pre-run extraction on fixture PDF, leases incl. one ending +45d, 2 open + 5 historical requests w/ triage + chat, 12mo income/expenses, schedules, contractor) — all dates relative to now(); npm run seed:demo script
+- [x] T075 [US7] Reset routine lib/db/demo-reset.ts (delete by is_demo cascade + storage prefix purge + reseed, idempotent) wired into POST app/api/demo/reset/route.ts (CRON_SECRET) and the daily cron step
+- [x] T076 [US7] One-click login: POST app/api/demo/login/route.ts (server-side signInWithPassword, persona param, IP rate-limit) + "Try the live demo" card on login page + amber demo banner in both shells + credential-change block for is_demo users in settings actions
+- [x] T077 [US7] Playwright tests/e2e/demo.spec.ts: demo button → populated dashboard, all nav items non-empty for both personas; reset twice → no duplicates
 
 **Checkpoint**: One click lands anyone in a fully-populated 2-property world
 

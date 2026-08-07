@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Check, CircleAlert, Pencil, Trash2 } from "lucide-react";
+import { Check, CircleAlert, Info, Pencil, Trash2 } from "lucide-react";
 
 import { deleteContractor, listContractors } from "@/lib/db/contractors";
 import { updateProfile } from "@/lib/db/profile";
+import { DEMO_CREDENTIALS_LOCKED_MESSAGE } from "@/lib/demo/accounts";
 import { pushPublicKey } from "@/lib/push/server";
 import { createClient } from "@/lib/supabase/server";
 import { ContractorDialog } from "@/components/features/contractors/ContractorDialog";
@@ -42,6 +43,7 @@ export default async function SettingsPage({
 }) {
   const query = await searchParams;
   const error = typeof query.error === "string" ? query.error : undefined;
+  const notice = typeof query.notice === "string" ? query.notice : undefined;
   const saved = query.saved === "1";
 
   const supabase = await createClient();
@@ -53,11 +55,13 @@ export default async function SettingsPage({
   const [{ data: profile }, contractors] = await Promise.all([
     supabase
       .from("profiles")
-      .select("full_name, email")
+      .select("full_name, email, is_demo")
       .eq("id", user.id)
       .maybeSingle(),
     listContractors(),
   ]);
+
+  const isDemo = profile?.is_demo === true;
 
   return (
     <div className="grid gap-6">
@@ -77,6 +81,12 @@ export default async function SettingsPage({
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
+      {notice ? (
+        <Alert>
+          <Info />
+          <AlertDescription>{notice}</AlertDescription>
+        </Alert>
+      ) : null}
       {saved ? (
         <Alert>
           <Check />
@@ -91,7 +101,18 @@ export default async function SettingsPage({
             How you appear to everyone you share a property with.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="grid gap-4">
+          {/* FR-033: a shared demo account keeps its identity, or the next
+              visitor arrives to somebody else's edits. Explained, not enforced
+              with a shrug — the server action refuses it too. */}
+          {isDemo ? (
+            <Alert>
+              <Info />
+              <AlertDescription>
+                {DEMO_CREDENTIALS_LOCKED_MESSAGE}
+              </AlertDescription>
+            </Alert>
+          ) : null}
           <form action={updateProfile} className="grid max-w-lg gap-4">
             <div className="grid gap-2">
               <Label htmlFor="profile-name">Display name</Label>
@@ -100,6 +121,8 @@ export default async function SettingsPage({
                 name="full_name"
                 defaultValue={profile?.full_name ?? ""}
                 maxLength={120}
+                readOnly={isDemo}
+                disabled={isDemo}
                 required
               />
             </div>
@@ -116,7 +139,9 @@ export default async function SettingsPage({
               </p>
             </div>
             <div>
-              <Button type="submit">Save changes</Button>
+              <Button type="submit" disabled={isDemo}>
+                Save changes
+              </Button>
             </div>
           </form>
         </CardContent>

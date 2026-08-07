@@ -10,6 +10,8 @@ import { unreadTotal } from "@/lib/db/messages";
 import { roleLabel } from "@/lib/utils/format";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
+import { DemoBanner } from "@/components/layout/DemoBanner";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { PortalNav } from "@/components/layout/PortalNav";
 import { UserMenu } from "@/components/layout/UserMenu";
@@ -53,13 +55,25 @@ export default async function PortalLayout({
   }
 
   const [{ data: profile }, unread] = await Promise.all([
-    supabase.from("profiles").select("full_name, email").eq("id", user.id).maybeSingle(),
+    supabase
+      .from("profiles")
+      .select("full_name, email, is_demo")
+      .eq("id", user.id)
+      .maybeSingle(),
     unreadTotal(),
   ]);
 
+  const isDemo = profile?.is_demo === true;
+
   return (
     <div className="min-h-screen bg-plaster">
-      <header className="sticky top-0 z-30 border-b border-border bg-background/90 backdrop-blur">
+      {isDemo ? <DemoBanner /> : null}
+      <header
+        className={cn(
+          "sticky z-30 border-b border-border bg-background/90 backdrop-blur",
+          isDemo ? "top-8" : "top-0",
+        )}
+      >
         <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 px-4">
           <div className="min-w-0">
             <p className="truncate font-heading text-base font-semibold tracking-tight">

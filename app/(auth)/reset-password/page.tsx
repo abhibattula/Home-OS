@@ -20,6 +20,8 @@ export default async function ResetPasswordPage({
 }) {
   const params = await searchParams;
   const error = typeof params.error === "string" ? params.error : undefined;
+  const message =
+    typeof params.message === "string" ? params.message : undefined;
 
   return (
     <Card>
@@ -31,7 +33,7 @@ export default async function ResetPasswordPage({
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-4">
-        <AuthAlerts error={error} />
+        <AuthAlerts error={error} message={message} />
         <form action={updatePassword} className="grid gap-4">
           <div className="grid gap-2">
             <Label htmlFor="password">New password</Label>

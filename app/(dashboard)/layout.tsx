@@ -14,8 +14,10 @@ import { unreadTotal } from "@/lib/db/messages";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { formatRelativeTime } from "@/lib/utils/format";
+import { cn } from "@/lib/utils";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { BottomTabBar } from "@/components/layout/BottomTabBar";
+import { DemoBanner } from "@/components/layout/DemoBanner";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { UserMenu } from "@/components/layout/UserMenu";
 
@@ -55,7 +57,9 @@ export default async function DashboardLayout({
     await Promise.all([
       supabase
         .from("profiles")
-        .select("full_name, email")
+        // is_demo comes along for the ride rather than costing a second query;
+        // the profile row (not the JWT claim) is what decides the banner.
+        .select("full_name, email, is_demo")
         .eq("id", user.id)
         .maybeSingle(),
       unreadTotal(),
@@ -84,12 +88,21 @@ export default async function DashboardLayout({
     })),
   };
 
+  const isDemo = profile?.is_demo === true;
+
   return (
     <div className="min-h-screen bg-plaster">
       <AppSidebar properties={properties} />
 
       <div className="md:pl-60">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur md:justify-end md:px-8">
+        {isDemo ? <DemoBanner /> : null}
+        <header
+          className={cn(
+            "sticky z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur md:justify-end md:px-8",
+            // The banner is sticky too, so the header parks underneath it.
+            isDemo ? "top-8" : "top-0",
+          )}
+        >
           <Link
             href="/dashboard"
             className="font-heading text-lg font-semibold tracking-tight md:hidden"

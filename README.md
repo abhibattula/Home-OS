@@ -37,6 +37,19 @@ Node.js 20+ is required. Docker Desktop is needed for sign-in and saved data —
 without it every page still renders, so you can see the whole design.
 Run `.\launcher.bat doctor` to check what is installed.
 
+### The demo world
+
+```powershell
+npm run seed:demo           # needs Node 22.18+ or 23.6+ (it runs TypeScript directly)
+```
+
+That builds a furnished family home and a two-unit rental — tenants, an
+extracted lease, maintenance history with chat, a year of finances, live
+reminders — with every date computed relative to the moment it runs. Then use
+the **Try the live demo** card on `/login`, as the owner or as the tenant. The
+credentials are printed on that card, and the nightly cron rebuilds the world
+so nothing anyone does to it lasts past the morning.
+
 ---
 
 ## What it does
@@ -103,6 +116,7 @@ model is reviewed, not certified.
 | `npm run test` | Unit tests |
 | `npm run test:rls` | Authorization matrix — skips loudly without a database |
 | `npm run e2e` | Playwright journeys (AI mocked) |
+| `npm run seed:demo` | Build (or rebuild) the demo world — needs Node 22.18+/23.6+ |
 
 Or `.\launcher.bat check` to run lint, types, tests, and build in sequence.
 

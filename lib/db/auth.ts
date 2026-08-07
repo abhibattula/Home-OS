@@ -9,6 +9,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import {
+  DEMO_CREDENTIALS_LOCKED_MESSAGE,
+  DEMO_EMAILS,
+} from "@/lib/demo/accounts";
+import { isDemoProfile } from "@/lib/demo/guard";
+import {
   getActiveMemberships,
   resolvePostAuthDestination,
 } from "@/lib/db/memberships";
@@ -153,6 +158,17 @@ export async function requestPasswordReset(formData: FormData): Promise<void> {
     backWithError("/forgot-password", parsed.error.issues[0].message, null);
   }
 
+  // FR-033: a reset mail for a shared demo account would let one visitor lock
+  // out every other one. Answered before anything is sent, and answered kindly.
+  const demoAddresses = new Set(
+    Object.values(DEMO_EMAILS).map((email) => email.toLowerCase()),
+  );
+  if (demoAddresses.has(parsed.data.toLowerCase())) {
+    redirect(
+      `/forgot-password?message=${encodeURIComponent(DEMO_CREDENTIALS_LOCKED_MESSAGE)}`,
+    );
+  }
+
   const supabase = await createClient();
   // The recovery link lands on /auth/callback which forwards to /reset-password.
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
@@ -196,6 +212,14 @@ export async function updatePassword(formData: FormData): Promise<void> {
         encodeURIComponent(
           "Your reset link has expired — request a new one below.",
         ),
+    );
+  }
+
+  // FR-033 again, from the other direction: a demo visitor who somehow reached
+  // a recovery session must not be able to change the shared password.
+  if (await isDemoProfile(supabase, user.id)) {
+    redirect(
+      `/reset-password?message=${encodeURIComponent(DEMO_CREDENTIALS_LOCKED_MESSAGE)}`,
     );
   }
 

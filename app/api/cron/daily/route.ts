@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 
+import { hasDemoWorld, resetDemoWorld } from "@/lib/db/demo-reset";
 import { insertOnce } from "@/lib/db/insert-once";
 import { notifyMany, type NotifyEntry } from "@/lib/db/notifications";
 import type { Enums, TablesInsert } from "@/lib/db";
@@ -40,6 +41,15 @@ import {
  *     extraction sweep, and a reminder that cannot be written must not roll
  *     back the tasks that were materialized before it.
  */
+
+/**
+ * Duty 5 tears the demo world down and rebuilds it — a dozen storage uploads
+ * and a thousand-odd rows — which does not fit in Vercel's 10s default. Sixty
+ * seconds is the Hobby ceiling and the honest number: the first four duties
+ * are quick, and the reset is allowed to take as long as it takes rather than
+ * being cut off half-way through a rebuild.
+ */
+export const maxDuration = 60;
 
 /** Edge Function name — supabase/functions/process-extraction-job. */
 const EXTRACTION_FUNCTION = "process-extraction-job";
@@ -764,6 +774,59 @@ async function sweepExtractionJobs(
   return { swept, warmed: true };
 }
 
+// ---------------------------------------------------------------------------
+// Duty 5 — the demo reset (M7)
+// ---------------------------------------------------------------------------
+
+interface DemoOutcome {
+  /** True when the world was actually torn down and rebuilt tonight. */
+  ran: boolean;
+  /** Why it did not run, or how it failed — never a bare false. */
+  note?: string;
+  rows?: number;
+  files?: number;
+  durationMs?: number;
+  warnings?: string[];
+}
+
+/**
+ * "Demo data — resets nightly" is a promise the banner makes in both shells;
+ * this is where it is kept (lib/db/demo-reset.ts does the work, and POST
+ * /api/demo/reset calls exactly the same routine).
+ *
+ * It only maintains a world somebody chose to seed. Resetting an unseeded
+ * database would *create* two demo properties and two accounts on a deployment
+ * that never asked for them, which is not a thing a scheduled job should do
+ * behind its owner's back — so a database with no `is_demo` rows is left alone
+ * and says so.
+ */
+async function runDemoReset(supabase: AdminClient): Promise<DemoOutcome> {
+  try {
+    if (!(await hasDemoWorld(supabase))) {
+      return {
+        ran: false,
+        note: "no demo world on this deployment — run `npm run seed:demo` to create one",
+      };
+    }
+
+    const summary = await resetDemoWorld({ client: supabase });
+    return {
+      ran: true,
+      rows: summary.seeded.totalRows,
+      files: summary.seeded.files,
+      durationMs: summary.durationMs,
+      warnings: summary.warnings,
+    };
+  } catch (error) {
+    // The reset names the step it died on; keep that in the summary rather
+    // than reducing a rebuild failure to `false`.
+    return {
+      ran: false,
+      note: error instanceof Error ? error.message : "demo reset failed",
+    };
+  }
+}
+
 /** Never let one duty's failure become the whole run's. */
 async function attempt<T>(work: Promise<T>, fallback: T): Promise<T> {
   try {
@@ -810,6 +873,14 @@ export async function GET(request: Request) {
   );
   const reminders = await attempt(generateReminders(supabase, today), 0);
 
+  // Last, deliberately: the reset deletes and rebuilds the demo world, and the
+  // four duties above have just written reminders and materialized tasks into
+  // it. Running it first would spend that work on rows about to be dropped.
+  const demo = await attempt(runDemoReset(supabase), {
+    ran: false,
+    note: "demo reset threw before it could report",
+  });
+
   return NextResponse.json({
     warmed,
     materialized: materializedTasks + materializedExpenses,
@@ -817,7 +888,7 @@ export async function GET(request: Request) {
     materializedExpenses,
     reminders,
     sweptJobs: swept,
-    demoReset: false,
-    note: "duty 5 (demo reset) lands with M7",
+    demoReset: demo.ran,
+    demo,
   });
 }

@@ -322,7 +322,34 @@ npm run dev                 # http://localhost:3000
 Supabase Studio — a browser UI for the database — runs at
 <http://localhost:54323>.
 
-### 5.4 Configuration
+### 5.4 The demo world
+
+```powershell
+npm run seed:demo
+```
+
+Builds a complete, furnished world so you can look at every screen without
+typing anything in: a family home (six rooms, eight appliances, a furnace two
+years past its expected life, a warranty about to lapse, a year of household
+bills) and a two-unit rental (a tenant, an extracted lease with its original
+PDF, a lease ending in six weeks, live and closed maintenance with AI triage
+and real conversations, a year of rent and expenses, a contractor).
+
+Every date is computed from the moment the seeder runs, so the calendar is
+never stale. Sign in from the **Try the live demo** card on `/login` — as the
+owner, or as the tenant to see the portal. The credentials are printed on that
+card; the accounts are shared, so they cannot change their own name or
+password.
+
+It is a *reset*, not an append: it removes everything marked as demo data
+first, so running it twice leaves one world. The same routine runs nightly
+from the scheduled job, and on demand from `POST /api/demo/reset` with the
+`CRON_SECRET` bearer token.
+
+Requires Node 22.18+ or 23.6+ — the script runs TypeScript directly so it can
+share the app's own date arithmetic and AI fixtures.
+
+### 5.5 Configuration
 
 `.env.local` controls everything:
 
@@ -333,13 +360,14 @@ Supabase Studio — a browser UI for the database — runs at
 | `SUPABASE_SERVICE_ROLE_KEY` | **Bypasses all security.** Server-only, never exposed to the browser |
 | `AI_MOCK` | `1` uses fixtures — no API key or spending needed. `0` calls Claude |
 | `ANTHROPIC_API_KEY` | Required only when `AI_MOCK=0` |
-| `CRON_SECRET` | Guards the scheduled-job endpoint |
+| `CRON_SECRET` | Guards the scheduled-job endpoint and `POST /api/demo/reset` |
+| `DEMO_OWNER_PASSWORD` / `DEMO_TENANT_PASSWORD` | Optional. Override the demo passwords the seeder writes and the login card prints (defaults: `homeos-demo-owner` / `homeos-demo-tenant`) |
 | `RESEND_API_KEY` | Optional. Without it, invitations show a copyable link instead of emailing, and reminder emails are skipped |
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Optional. Web-push key pair (`npx web-push generate-vapid-keys`). Without them the Settings toggle says push is not configured and only in-app notifications are delivered |
 | `VAPID_SUBJECT` | Optional. The `mailto:`/`https:` contact a push service can use to reach you |
 | `NEXT_PUBLIC_SITE_URL` | Used to build links in emails |
 
-### 5.5 Deploying
+### 5.6 Deploying
 
 1. **Supabase** — create a project, then `npx supabase link` and
    `npx supabase db push` to apply migrations.

@@ -40,6 +40,23 @@ npm run seed:demo          # seeds demo.owner@homeos.demo / demo.tenant@homeos.d
 
 Then use the "Try the live demo" card on `/login` (or the printed credentials).
 
+Notes:
+
+- Needs **Node 22.18+ or 23.6+** — the script runs `supabase/seed/run-seed.ts`
+  through Node's native TypeScript execution (`supabase/seed/register.mjs`
+  supplies the `@/*` alias and `.ts` resolution), so the seeder imports the
+  same date arithmetic, AI fixtures and admin client the app uses.
+- Needs `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`; the script
+  loads `.env` then `.env.local` itself.
+- It is a **reset**, not an append: it deletes every `is_demo` row and the demo
+  storage prefix first, so running it twice leaves one world, not two.
+- Passwords come from `DEMO_OWNER_PASSWORD` / `DEMO_TENANT_PASSWORD`, defaulting
+  to `homeos-demo-owner` / `homeos-demo-tenant`. They are printed on the login
+  page on purpose.
+- The same routine runs nightly from `GET /api/cron/daily` (duty 5) and on
+  demand from `POST /api/demo/reset` with the `CRON_SECRET` bearer token. The
+  cron only *maintains* a world somebody seeded; it never creates one.
+
 ## Everyday commands
 
 | Command | Purpose |

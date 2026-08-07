@@ -8,6 +8,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
+import { DEMO_CREDENTIALS_LOCKED_MESSAGE } from "@/lib/demo/accounts";
+import { isDemoProfile } from "@/lib/demo/guard";
 import {
   isSupabaseConfigured,
   SUPABASE_NOT_CONFIGURED_MESSAGE,
@@ -39,6 +41,16 @@ export async function updateProfile(formData: FormData): Promise<void> {
   } = await supabase.auth.getUser();
   if (!user) {
     redirect("/login");
+  }
+
+  // FR-033: the demo accounts are shared, so their identity stays put. The
+  // settings form is already disabled for them; this is the half that holds
+  // when the request does not come from that form. `notice`, not `error` — a
+  // rule being explained is not something going wrong.
+  if (await isDemoProfile(supabase, user.id)) {
+    redirect(
+      `/settings?notice=${encodeURIComponent(DEMO_CREDENTIALS_LOCKED_MESSAGE)}`,
+    );
   }
 
   const { error } = await supabase
