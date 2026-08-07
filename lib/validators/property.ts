@@ -4,17 +4,7 @@
  */
 import { z } from "zod";
 
-import { propertyMode, uuid } from "@/lib/validators/common";
-
-/** Optional free-text field: trims, treats empty as null, caps length. */
-const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max)
-    .transform((value) => (value === "" ? null : value))
-    .nullish()
-    .transform((value) => value ?? null);
+import { optionalText, propertyMode, uuid } from "@/lib/validators/common";
 
 export const propertyCreate = z.object({
   name: z

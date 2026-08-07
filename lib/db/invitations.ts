@@ -48,23 +48,17 @@ export async function createInvitation(
     return { error: SUPABASE_NOT_CONFIGURED_MESSAGE };
   }
 
+  // Only a tenant invitation carries a unit — the picker is hidden for every
+  // other role, and the schema rejects a tenant without one.
+  const role = formData.get("role");
   const parsed = invitationCreate.safeParse({
     propertyId: formData.get("propertyId"),
     email: formData.get("email"),
-    role: formData.get("role"),
-    unitId: null,
+    role,
+    unitId: role === "tenant" ? formData.get("unitId") || null : null,
   });
   if (!parsed.success) {
     return { error: parsed.error.issues[0].message };
-  }
-
-  // TODO(T028): remove this gate when units exist (US2). invitations.unit_id
-  // references units, so tenant invitations unlock there.
-  if (parsed.data.role === "tenant") {
-    return {
-      error:
-        "Tenant invitations unlock once units exist (arriving with US2). Invite them as family for now, or wait for units.",
-    };
   }
 
   const supabase = await createClient();

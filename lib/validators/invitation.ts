@@ -4,12 +4,8 @@
  *
  * Rules (data-model.md §Validation): email format; role ∈ enum (owner is
  * never invitable — ownership comes from creating the property); tenant
- * invitations require a unit; expiry ≤ 14 days.
- *
- * TODO(T028): the UI offers only manager|family|contractor until the units
- * table exists (US2) — invitations.unit_id references units, so tenant
- * invitations unlock there. The schema already enforces the tenant→unit rule
- * so nothing changes but the UI when T028 lands.
+ * invitations require a unit (that unit_id is what pins a tenant's RLS scope
+ * once they accept); expiry ≤ 14 days.
  */
 import { z } from "zod";
 

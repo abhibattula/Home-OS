@@ -8,6 +8,7 @@ import {
 } from "@/lib/db/members";
 import { revokeInvitation } from "@/lib/db/invitations";
 import { updateProperty } from "@/lib/db/properties";
+import { listUnits } from "@/lib/db/structure";
 import { getSiteUrl } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { initials, roleLabel } from "@/lib/utils/format";
@@ -60,11 +61,14 @@ export default async function PropertySettingsPage({
   }
 
   const property = membership.property;
-  const [members, invitations] = await Promise.all([
+  const [members, invitations, units] = await Promise.all([
     listPropertyMembers(supabase, propertyId),
     listPendingInvitations(supabase, propertyId),
+    // Rentals only: the invite dialog needs units to scope a tenant to.
+    property.mode === "rental" ? listUnits(propertyId) : Promise.resolve([]),
   ]);
   const siteUrl = getSiteUrl();
+  const unitNames = new Map(units.map((unit) => [unit.id, unit.name]));
 
   return (
     <div className="grid gap-6">
@@ -103,7 +107,7 @@ export default async function PropertySettingsPage({
                 immediately.
               </CardDescription>
             </div>
-            <InviteMemberDialog propertyId={propertyId} />
+            <InviteMemberDialog propertyId={propertyId} units={units} />
           </div>
         </CardHeader>
         <CardContent className="grid gap-3">
@@ -125,6 +129,11 @@ export default async function PropertySettingsPage({
                     </p>
                   ) : null}
                 </div>
+                {member.unit_id && unitNames.has(member.unit_id) ? (
+                  <Badge variant="outline">
+                    {unitNames.get(member.unit_id)}
+                  </Badge>
+                ) : null}
                 <Badge variant="secondary">{roleLabel(member.role)}</Badge>
                 {member.role !== "owner" ? (
                   <RemoveMemberDialog
@@ -165,7 +174,11 @@ export default async function PropertySettingsPage({
                       {invitation.email}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {roleLabel(invitation.role)} ·{" "}
+                      {roleLabel(invitation.role)}
+                      {invitation.unit_id && unitNames.has(invitation.unit_id)
+                        ? ` · ${unitNames.get(invitation.unit_id)}`
+                        : ""}{" "}
+                      ·{" "}
                       {expired
                         ? "Expired"
                         : `Expires ${new Date(invitation.expires_at).toLocaleDateString()}`}

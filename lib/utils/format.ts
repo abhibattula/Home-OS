@@ -32,3 +32,28 @@ export function initials(name?: string | null, fallback = "?"): string {
 export function roleLabel(role: string): string {
   return role.charAt(0).toUpperCase() + role.slice(1);
 }
+
+/**
+ * "2026-03-01" → "Mar 1, 2026". Formatted in UTC so a `date` column never
+ * drifts a day backwards for viewers west of Greenwich.
+ */
+export function formatIsoDate(iso: string, locale = "en-US"): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return iso;
+  return new Intl.DateTimeFormat(locale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
+/** Rent-due day as an ordinal: 1 → "1st", 22 → "22nd". */
+export function ordinalDay(day: number): string {
+  const remainderTen = day % 10;
+  const remainderHundred = day % 100;
+  if (remainderTen === 1 && remainderHundred !== 11) return `${day}st`;
+  if (remainderTen === 2 && remainderHundred !== 12) return `${day}nd`;
+  if (remainderTen === 3 && remainderHundred !== 13) return `${day}rd`;
+  return `${day}th`;
+}

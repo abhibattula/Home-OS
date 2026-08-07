@@ -12,9 +12,9 @@ import {
 } from "@/components/ui/card";
 
 /**
- * Portal overview (T022): the member's scoped view — property, their role,
- * their unit (once units exist, US2), and placeholder cards for the modules
- * that arrive in US2/US4.
+ * Portal overview (T022/T038): the member's scoped view — property, their
+ * role, their unit, and cards for the modules they can reach. Maintenance and
+ * messaging arrive in US4.
  */
 export default async function PortalOverviewPage({
   params,
@@ -33,6 +33,16 @@ export default async function PortalOverviewPage({
 
   const address = formatAddress(membership.property);
 
+  // A tenant is pinned to one unit — name it so the portal feels like theirs.
+  const { data: unit } = membership.unit_id
+    ? await supabase
+        .from("units")
+        .select("name")
+        .eq("id", membership.unit_id)
+        .maybeSingle()
+    : { data: null };
+  const unitName = unit?.name ?? null;
+
   const cards = [
     {
       icon: Wrench,
@@ -47,7 +57,7 @@ export default async function PortalOverviewPage({
       title: "Lease & documents",
       description:
         membership.role === "tenant"
-          ? "Your lease and shared documents will appear here (US2)."
+          ? "Your lease terms, key dates, and who's on it — see the Lease tab."
           : "Documents shared with you will appear here (US2).",
     },
     {
@@ -70,9 +80,10 @@ export default async function PortalOverviewPage({
           </span>
           {address ? ` — ${address}` : ""}.
         </p>
-        {membership.role === "tenant" && membership.unit_id ? (
+        {membership.role === "tenant" && unitName ? (
           <p className="text-sm text-muted-foreground">
-            Your unit&apos;s details arrive with the structure milestone (US2).
+            Your unit is{" "}
+            <span className="font-medium text-foreground">{unitName}</span>.
           </p>
         ) : null}
       </div>

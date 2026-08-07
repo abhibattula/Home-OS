@@ -3,6 +3,7 @@ import { MapPin } from "lucide-react";
 
 import { getMembershipForProperty, MANAGEMENT_ROLES } from "@/lib/db/memberships";
 import { listPropertyMembers } from "@/lib/db/members";
+import { listRooms, listUnits } from "@/lib/db/structure";
 import { formatAddress, initials, roleLabel } from "@/lib/utils/format";
 import { createClient } from "@/lib/supabase/server";
 import { PropertyModeBadge } from "@/components/features/properties/PropertyModeBadge";
@@ -16,9 +17,9 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-// Property overview (T020): address, mode badge, tab nav, member summary,
-// placeholder stats. Real modules land in US2–US5; markup stays clean for the
-// /impeccable restyle.
+// Property overview (T020/T031): address, mode badge, tab nav, member summary,
+// and the structure counts. The remaining stats fill in as US2–US5 land;
+// markup stays clean for the /impeccable restyle.
 export default async function PropertyOverviewPage({
   params,
 }: {
@@ -39,16 +40,29 @@ export default async function PropertyOverviewPage({
   }
 
   const property = membership.property;
-  const members = await listPropertyMembers(supabase, propertyId);
+  const rental = property.mode === "rental";
+  const [members, structure, activeLeases] = await Promise.all([
+    listPropertyMembers(supabase, propertyId),
+    rental ? listUnits(propertyId) : listRooms(propertyId),
+    rental
+      ? supabase
+          .from("leases")
+          .select("id", { count: "exact", head: true })
+          .eq("property_id", propertyId)
+          .eq("status", "active")
+      : Promise.resolve({ count: 0 }),
+  ]);
   const address = formatAddress(property);
 
   const stats = [
     { label: "Open items", value: "0", hint: "Maintenance arrives in US4" },
     { label: "Documents", value: "0", hint: "Vault arrives in US2" },
     {
-      label: property.mode === "rental" ? "Units" : "Rooms",
-      value: "0",
-      hint: "Structure arrives in US2",
+      label: rental ? "Units" : "Rooms",
+      value: String(structure.length),
+      hint: rental
+        ? `${activeLeases.count ?? 0} with an active lease`
+        : "Manage on the Rooms tab",
     },
     { label: "Members", value: String(members.length), hint: "Manage in Settings" },
   ];

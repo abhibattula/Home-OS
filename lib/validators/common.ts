@@ -40,6 +40,23 @@ export const nonNegativeCents = z
 /** Day of month a rent payment is due (1–31, clamped to month length app-side). */
 export const dayOfMonth = z.number().int().min(1).max(31);
 
+/** Whole number of days (grace periods, notice periods). */
+export const dayCount = z.number().int("days must be a whole number").nonnegative("days cannot be negative");
+
+/**
+ * Optional free-text column: trims, treats empty as null, caps length.
+ * Every nullable `text` column in the schema goes through this so blanks never
+ * reach Postgres as empty strings.
+ */
+export const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((value) => (value === "" ? null : value))
+    .nullish()
+    .transform((value) => value ?? null);
+
 // ---------------------------------------------------------------------------
 // Enums — mirrors of the DB enums (source of truth: migrations 0001+,
 // mirrored in lib/db/database.types.ts Constants)
