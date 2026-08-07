@@ -35,7 +35,7 @@ export function renderInviteEmailHtml(input: InviteEmailInput): string {
 
   return `<!doctype html>
 <html>
-  <body style="margin:0;padding:32px 16px;background:#faf7f1;color:#221b14;font-family:Helvetica,Arial,sans-serif;">
+  <body style="margin:0;padding:32px 16px;background:#faf7f1;color:#221b14;font-family:'Schibsted Grotesk','Helvetica Neue',Helvetica,Arial,sans-serif;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       <tr><td align="center">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:12px;padding:32px;">
