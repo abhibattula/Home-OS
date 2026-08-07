@@ -26,6 +26,13 @@ export type TablesInsert<T extends keyof PublicSchema["Tables"]> =
 export type TablesUpdate<T extends keyof PublicSchema["Tables"]> =
   PublicSchema["Tables"][T]["Update"];
 
+/**
+ * Row type of a public view (`calendar_events`). Read-only by construction:
+ * a view has no Insert/Update shape here because none of ours is updatable.
+ */
+export type Views<T extends keyof PublicSchema["Views"]> =
+  PublicSchema["Views"][T]["Row"];
+
 /** Union type of a public enum. */
 export type Enums<T extends keyof PublicSchema["Enums"]> =
   PublicSchema["Enums"][T];

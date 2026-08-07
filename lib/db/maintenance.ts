@@ -33,6 +33,7 @@ import {
   type TriageResult,
 } from "@/lib/ai/schemas/triage";
 import type { Json, Tables } from "@/lib/db";
+import { notifyMaintenanceEmergency } from "@/lib/db/notifications";
 import {
   isSupabaseConfigured,
   SUPABASE_NOT_CONFIGURED_MESSAGE,
@@ -559,59 +560,14 @@ export async function triageRequest(
   }
 
   if (isEmergency(outcome.triage.urgency)) {
-    await notifyEmergency(supabase, detail, outcome.triage);
+    // Announces the state the UPDATE above just wrote — the row already says
+    // `urgent`, and the function refuses to raise an alarm about anything
+    // else. See lib/db/notifications.ts for why this is an RPC and not an
+    // insert: `notifications` is strictly user-scoped, and the people who need
+    // to hear about a burst pipe are not the tenant who reported it.
+    await notifyMaintenanceEmergency(supabase, requestId);
   }
 
   revalidateMaintenance(detail.property_id, requestId);
   return { ok: true, triage: outcome.triage, model: outcome.model };
-}
-
-/**
- * Emergency urgency notifies the people who can act on it — everyone seated in
- * the request's thread except the person who reported it, which is exactly the
- * property's owners and managers (0007 seats them when the request is created).
- * The thread roster is the recipient list precisely because a tenant can read
- * it and cannot read `property_members`.
- *
- * TODO(T058): `notifications` arrives with 0008_calendar_notify.sql, and the
- * insert may also need to move behind the `notify()` helper — a tenant writing
- * a row addressed to their landlord will not survive that table's own
- * user-scoped policy. Until then every failure here is swallowed: an emergency
- * that cannot be announced must still be an emergency that was recorded.
- */
-async function notifyEmergency(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  request: MaintenanceRequestDetail,
-  triage: TriageResult,
-): Promise<void> {
-  try {
-    const { data: participants } = await supabase
-      .from("thread_participants")
-      .select("user_id")
-      .eq("thread_id", request.thread_id)
-      .neq("user_id", request.created_by);
-    if (!participants || participants.length === 0) return;
-
-    const rows = participants.map((participant) => ({
-      user_id: participant.user_id,
-      property_id: request.property_id,
-      type: "maintenance_emergency",
-      title: `Emergency: ${request.title}`,
-      body: triage.likely_cause,
-      link_path: `/properties/${request.property_id}/maintenance/${request.id}`,
-    }));
-
-    // `notifications` is not in the generated types yet (it lands in M5), so
-    // the call is made through a deliberately loose handle rather than a cast
-    // that would pretend the table exists.
-    const pending = supabase as unknown as {
-      from: (table: string) => {
-        insert: (values: unknown) => PromiseLike<{ error: unknown }>;
-      };
-    };
-    await pending.from("notifications").insert(rows);
-  } catch {
-    // Table missing (M5 has not landed) or the insert was refused. Either way
-    // the triage itself succeeded and the request is correctly marked urgent.
-  }
 }

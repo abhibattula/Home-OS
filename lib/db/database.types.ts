@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * HAND-AUTHORED to match migrations 0001–0007 — regenerate with
+ * HAND-AUTHORED to match migrations 0001–0008 — regenerate with
  * `supabase gen types typescript --local` once a local/hosted stack is
  * available and diff against this.
  * ============================================================================
@@ -13,13 +13,18 @@
  *     appliances, warranties, maintenance_schedules, expenses, tasks (0005);
  *     extraction_jobs (0006, which also adds the leases/warranties
  *     extraction_job_id foreign keys the earlier migrations deferred);
- *     threads, thread_participants, messages, maintenance_requests (0007)
- *   - Functions: custom_access_token_hook (0003; private.* is not exposed,
- *     and trigger functions are not callable over the Data API)
+ *     threads, thread_participants, messages, maintenance_requests (0007);
+ *     notifications, push_subscriptions (0008, which also adds
+ *     expenses.generated_from_id)
+ *   - Views: calendar_events (0008)
+ *   - Functions: custom_access_token_hook (0003), notify_maintenance_emergency
+ *     and rent_due_dates (0008); private.* is not exposed, and trigger
+ *     functions are not callable over the Data API
  *   - Enums: all 13 enums from data-model.md (0001)
  *
- * Any change to supabase/migrations/000{1,2,3,4,5,6,7}_*.sql MUST be reflected
- * here. Tables are kept in the alphabetical order the generator emits.
+ * Any change to supabase/migrations/000{1,2,3,4,5,6,7,8}_*.sql MUST be
+ * reflected here. Tables are kept in the alphabetical order the generator
+ * emits.
  */
 
 export type Json =
@@ -238,6 +243,9 @@ export type Database = {
           receipt_document_id: string | null;
           recurrence: Database["public"]["Enums"]["recurrence"];
           next_occurs_on: string | null;
+          // 0008 — provenance for an occurrence the daily cron materialized
+          // from a recurring template (null for anything a human entered).
+          generated_from_id: string | null;
           created_at: string;
         };
         Insert: {
@@ -253,6 +261,7 @@ export type Database = {
           receipt_document_id?: string | null;
           recurrence?: Database["public"]["Enums"]["recurrence"];
           next_occurs_on?: string | null;
+          generated_from_id?: string | null;
           created_at?: string;
         };
         Update: {
@@ -268,6 +277,7 @@ export type Database = {
           receipt_document_id?: string | null;
           recurrence?: Database["public"]["Enums"]["recurrence"];
           next_occurs_on?: string | null;
+          generated_from_id?: string | null;
           created_at?: string;
         };
         Relationships: [
@@ -290,6 +300,13 @@ export type Database = {
             columns: ["receipt_document_id"];
             isOneToOne: false;
             referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "expenses_generated_from_id_fkey";
+            columns: ["generated_from_id"];
+            isOneToOne: false;
+            referencedRelation: "expenses";
             referencedColumns: ["id"];
           },
         ];
@@ -737,6 +754,65 @@ export type Database = {
           },
         ];
       };
+      notifications: {
+        Row: {
+          id: string;
+          user_id: string;
+          property_id: string | null;
+          type: string;
+          title: string;
+          body: string | null;
+          link_path: string | null;
+          read_at: string | null;
+          email_sent_at: string | null;
+          dedupe_key: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          property_id?: string | null;
+          type: string;
+          title: string;
+          body?: string | null;
+          link_path?: string | null;
+          read_at?: string | null;
+          email_sent_at?: string | null;
+          dedupe_key?: string | null;
+          created_at?: string;
+        };
+        // End users are narrowed to read_at by
+        // notifications_guard_self_update (0008); the rest is the fan-out's.
+        Update: {
+          id?: string;
+          user_id?: string;
+          property_id?: string | null;
+          type?: string;
+          title?: string;
+          body?: string | null;
+          link_path?: string | null;
+          read_at?: string | null;
+          email_sent_at?: string | null;
+          dedupe_key?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "notifications_property_id_fkey";
+            columns: ["property_id"];
+            isOneToOne: false;
+            referencedRelation: "properties";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           id: string;
@@ -878,6 +954,44 @@ export type Database = {
             columns: ["unit_id"];
             isOneToOne: false;
             referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      push_subscriptions: {
+        Row: {
+          id: string;
+          user_id: string;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          user_agent: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          endpoint: string;
+          p256dh: string;
+          auth: string;
+          user_agent?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          endpoint?: string;
+          p256dh?: string;
+          auth?: string;
+          user_agent?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -1153,12 +1267,53 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      /**
+       * 0008 — everything with a date, as one relation. Every column is
+       * nullable here because that is what the generator emits for a view:
+       * Postgres does not carry NOT NULL through a UNION, so nothing may be
+       * assumed non-null on the read side even though `source`, `title`,
+       * `date` and `kind` always are in practice.
+       */
+      calendar_events: {
+        Row: {
+          source: string | null;
+          source_id: string | null;
+          property_id: string | null;
+          title: string | null;
+          date: string | null;
+          kind: string | null;
+        };
+        Relationships: [];
+      };
     };
     Functions: {
       custom_access_token_hook: {
         Args: { event: Json };
         Returns: Json;
+      };
+      /**
+       * 0008 — the emergency fan-out the maintenance triage calls. Returns the
+       * ids of the users newly notified; the caller supplies only the request
+       * id (see the function's own comment for why).
+       */
+      notify_maintenance_emergency: {
+        Args: { p_request_id: string };
+        Returns: string[];
+      };
+      /**
+       * 0008 — rent due dates for one lease inside a window. The daily cron
+       * uses the TypeScript twin (lib/utils/schedule.ts) rather than this;
+       * `calendar_events` uses this. Change them together.
+       */
+      rent_due_dates: {
+        Args: {
+          p_start_date: string;
+          p_end_date: string;
+          p_rent_due_day: number;
+          p_from: string;
+          p_to: string;
+        };
+        Returns: string[];
       };
     };
     Enums: {
