@@ -153,13 +153,13 @@
 **Goal**: Streaming chat over the caller's own data with approval-gated writes
 **Independent Test**: Expense answer matches report to the cent; deny writes nothing / approve creates; unauthorized property refused (spec US6)
 
-- [ ] T067 [US6] Migration supabase/migrations/0009_assistant.sql: assistant_threads, assistant_messages + user_id-scoped RLS; regen types; extend RLS matrix
-- [ ] T068 [P] [US6] Read tools in lib/ai/tools/read.ts (8 tools per contracts/ai-schemas.md, all via caller's RLS client)
-- [ ] T069 [P] [US6] Write tools in lib/ai/tools/write.ts (4 needsApproval tools reusing lib/validators)
-- [ ] T070 [US6] POST app/api/ai/chat/route.ts: AI SDK 6 ToolLoopAgent (stopWhen stepCountIs(8), maxDuration 60), system prompt in lib/ai/prompts/assistant.ts, persistence onFinish, thread rehydration
-- [ ] T071 [US6] Chat UI: app/(dashboard)/assistant/page.tsx with useChat streaming, approval cards (approve/deny round-trip), thread list, mock model script in lib/ai/mock.ts
-- [ ] T072 [P] [US6] Vitest: tool input validation reuse in tests/unit/assistant-tools.test.ts
-- [ ] T073 [US6] Playwright tests/e2e/assistant.spec.ts (AI_MOCK): read answer renders; approval deny → no row; approve → row exists
+- [x] T067 [US6] Migration supabase/migrations/0009_assistant.sql: assistant_threads, assistant_messages + user_id-scoped RLS; regen types; extend RLS matrix
+- [x] T068 [P] [US6] Read tools in lib/ai/tools/read.ts (8 tools per contracts/ai-schemas.md, all via caller's RLS client)
+- [x] T069 [P] [US6] Write tools in lib/ai/tools/write.ts (4 needsApproval tools reusing lib/validators)
+- [x] T070 [US6] POST app/api/ai/chat/route.ts: AI SDK 6 ToolLoopAgent (stopWhen stepCountIs(8), maxDuration 60), system prompt in lib/ai/prompts/assistant.ts, persistence onFinish, thread rehydration
+- [x] T071 [US6] Chat UI: app/(dashboard)/assistant/page.tsx with useChat streaming, approval cards (approve/deny round-trip), thread list, mock model script in lib/ai/mock.ts
+- [x] T072 [P] [US6] Vitest: tool input validation reuse in tests/unit/assistant-tools.test.ts
+- [x] T073 [US6] Playwright tests/e2e/assistant.spec.ts (AI_MOCK): read answer renders; approval deny → no row; approve → row exists
 
 **Checkpoint**: Assistant answers from real data and creates a request only on approval
 
