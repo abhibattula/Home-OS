@@ -104,13 +104,17 @@ with photo triage and live chat, the unified calendar with email and push
 reminders, the tool-using assistant with approval gates, one-click demo mode,
 and the marketing landing page — all over a complete database security layer.
 
-**Two honest caveats.** The 6 authorization test suites — every role against
-every table — are written but have **never been executed**, because no database
-has been available in the build environment. Until they run green the security
-model is reviewed and reasoned about, not empirically certified. And the
-migrations have never been applied, so the first `supabase db reset` is also
-their first real syntax check. Neither is a known failure; both are unknowns,
-and they are listed here rather than buried.
+**The authorization model is tested without Docker.** `npm test` applies all
+ten migrations to a real PostgreSQL engine (PGlite — Postgres compiled to
+WebAssembly) and queries as each role the way PostgREST does: 24 tables, 95
+policies, 24 assertions covering unit-scoped tenants, owner-only finances, and
+the guarantee that a tenant cannot close their own maintenance request. The
+suite is known to fail when a policy is weakened.
+
+**Still unproven:** the full-stack matrix (PostgREST, GoTrue, storage and
+Realtime policies), the stateful end-to-end journeys, and deployment. Those
+need `supabase start` and a Vercel account — see
+[USER_MANUAL.md §8](USER_MANUAL.md#8-current-status).
 
 ---
 

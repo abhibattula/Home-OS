@@ -486,31 +486,40 @@ appliance-age reminders across in-app, email, and push; the tool-using assistant
 with approval gates on every write; one-click demo mode with a seeded
 two-property world; and the marketing landing page.
 
-### What has not been proven
+### What has been proven, and how
 
-Three things are written but unverified, because no database and no deployment
-have been available in the build environment. They are unknowns, not known
-failures — and they are listed here rather than buried.
+No Docker has been available in the build environment, so for most of this
+project the database layer was unverified. That has been closed as far as it
+can be without the full stack, using **PostgreSQL compiled to WebAssembly**
+(PGlite) — a real Postgres engine running in-process:
 
-1. **The authorization suites have never run.** Six RLS matrix files covering
-   every role against every table exist and skip loudly rather than passing
-   silently. Until they run green the security model is reviewed and reasoned
-   about, not empirically certified.
-2. **The migrations have never been applied.** Their *syntax* is verified —
-   `npm run check:sql` parses all ten with PostgreSQL's own grammar compiled to
-   WebAssembly, and all 417 statements parse cleanly — but nothing has checked
-   that a referenced column exists, that a policy expresses the rule intended,
-   or that the files apply in order. They were also hand-reviewed, and that
-   review caught several genuine bugs. Neither parsing nor reading is running.
-3. **The stateful end-to-end journeys have never run.** Only the landing and
-   smoke specs, which need no database, have executed. The rest skip.
+| | |
+|---|---|
+| **The migrations apply.** | All ten, in order, against a real engine: 24 tables, 95 policies, 16 triggers. Not parsed — *executed*. |
+| **The policies do what the data model claims.** | `tests/rls/policies.test.ts` seeds a property with a member in every role, then queries as each one the way PostgREST does (`set role authenticated` plus the JWT claim GUC `auth.uid()` reads). 24 assertions, all passing, in `npm test`. |
+| **The hand-authored types match the schema.** | `npm run check:sql` rebuilds the real schema from the migrations' parse trees and diffs it against `database.types.ts`. Zero drift across 24 tables. |
+
+Those tests are known to fail when they should: weakening the expenses policy
+to `using (true)` was tried, and four assertions failed immediately, including
+for a user with no membership at all. A check that has never failed is not a
+check.
+
+### What is still unproven
+
+1. **The full-stack matrix has not run.** `tests/rls/*.matrix.test.ts` drives
+   supabase-js over HTTP and covers what the in-process harness cannot: PostgREST
+   request handling, GoTrue tokens, storage-object policies, and Realtime
+   authorization. Those files skip loudly without a stack.
+2. **The stateful end-to-end journeys have not run.** Only landing and smoke,
+   which need no database.
+3. **Nothing has been deployed.**
 
 To close all three: install Docker Desktop, then
 
 ```powershell
 .\launcher.bat db          # supabase start + migrations
 npm run seed:demo          # build the demo world
-npm run test:rls           # the mandatory security suite
+npm run test:rls           # the full-stack matrix
 npm run e2e                # the full journey set
 ```
 
