@@ -5,13 +5,19 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    /* HomeOS placeholder palette — "well-kept house at golden hour".
-       Semantic wiring into the shadcn variables happens in the /impeccable
-       design pass; these tokens are the source of truth for the direction. */
+    /* HomeOS palette — "well-kept house at golden hour". These six values are
+       the source of truth for the direction; the semantic variables below are
+       wired to them, so every shadcn primitive in the application inherits the
+       world rather than reaching for it by hand. See DESIGN.md § Colors. */
     --color-plaster: #faf7f1;
     --color-espresso: #221b14;
     --color-cedar: #2f5d50;
     --color-brass: #c9a227;
+    /* One step lighter than the ground: the sheet an authored artifact sits on. */
+    --color-plate: #fffcf5;
+    /* Brass darkened until it can be read as a letterform on plaster. Brass is
+       never used raw as text — see DESIGN.md, The Brass Ink Rule. */
+    --color-brass-ink: #6b5410;
 }
 
 @theme inline {
@@ -57,39 +63,64 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* ==========================================================================
+   The semantic layer (T081).
+
+   Until this pass the application ran on shadcn's neutral greys and reached for
+   the palette by hand, one `text-cedar` at a time, while the marketing surface
+   carried the whole world. These are the same variable names shadcn already
+   consumes — nothing forks, nothing is re-styled component by component — bound
+   to the four pigments. Two consequences worth stating: every hairline in the
+   app is now espresso at a transparency from DESIGN.md's hairline scale rather
+   than a grey, and every focus ring is cedar.
+
+   Text colours hold The Muted Floor Rule: espresso on plaster never drops below
+   65%. `--muted-foreground` sits at 68%, which measures 5.7:1 on the plaster
+   ground and 5.4:1 on the muted wash.
+   ========================================================================== */
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    --background: var(--color-plaster);
+    --foreground: var(--color-espresso);
+    /* Plate paper: a sheet laid on the desk, not a panel cut into it. */
+    --card: var(--color-plate);
+    --card-foreground: var(--color-espresso);
+    --popover: var(--color-plate);
+    --popover-foreground: var(--color-espresso);
+    --primary: var(--color-cedar);
+    --primary-foreground: var(--color-plaster);
+    --secondary: color-mix(in oklab, var(--color-espresso) 5%, var(--color-plaster));
+    --secondary-foreground: var(--color-espresso);
+    --muted: color-mix(in oklab, var(--color-espresso) 5%, var(--color-plaster));
+    --muted-foreground: color-mix(in oklab, var(--color-espresso) 68%, transparent);
+    /* The hover wash is the accent laid on thin — never a second colour. */
+    --accent: color-mix(in oklab, var(--color-cedar) 8%, var(--color-plaster));
+    --accent-foreground: var(--color-espresso);
+    /* Not an accent: a state. Deepened from shadcn's default so its white label
+       clears 4.5:1, and pulled a few degrees warm so it belongs to this page. */
+    --destructive: oklch(0.505 0.196 27.5);
+    /* DESIGN.md's hairline scale: 16% for a divider and a card edge, 25% for a
+       control's edge — the same weights the drawings use. */
+    --border: color-mix(in oklab, var(--color-espresso) 16%, transparent);
+    --input: color-mix(in oklab, var(--color-espresso) 25%, transparent);
+    --ring: var(--color-cedar);
+    /* A ramp, not five colours: cedar walked toward brass, closing on espresso.
+       Comparable quantities are distinguished by depth the way a plan
+       distinguishes by line weight. */
+    --chart-1: var(--color-cedar);
+    --chart-2: color-mix(in oklab, var(--color-cedar) 68%, var(--color-brass));
+    --chart-3: color-mix(in oklab, var(--color-cedar) 38%, var(--color-brass));
+    --chart-4: var(--color-brass-ink);
+    --chart-5: color-mix(in oklab, var(--color-espresso) 62%, var(--color-plaster));
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    /* The sidebar is a wall in section: a shade deeper than the page it holds. */
+    --sidebar: color-mix(in oklab, var(--color-espresso) 4%, var(--color-plaster));
+    --sidebar-foreground: var(--color-espresso);
+    --sidebar-primary: var(--color-cedar);
+    --sidebar-primary-foreground: var(--color-plaster);
+    --sidebar-accent: color-mix(in oklab, var(--color-cedar) 9%, var(--color-plaster));
+    --sidebar-accent-foreground: var(--color-espresso);
+    --sidebar-border: color-mix(in oklab, var(--color-espresso) 14%, transparent);
+    --sidebar-ring: var(--color-cedar);
 }
 
 .dark {
@@ -135,12 +166,27 @@
     }
   html {
     @apply font-sans;
+    /* The surfaces nobody draws still belong to the design system: the
+       scrollbar, the selection, the caret. Left at their defaults they are the
+       one part of the page that belongs to no world at all. There is no dark
+       theme here — the direction is a house at golden hour — so the colour
+       scheme is declared rather than left for the browser to guess, which is
+       also what keeps form controls and scrollbars on the warm ground. */
+    color-scheme: light;
+    scrollbar-color: color-mix(in oklab, var(--color-espresso) 28%, transparent)
+        var(--color-plaster);
+    accent-color: var(--color-cedar);
+    }
+  ::selection {
+    background: color-mix(in oklab, var(--color-cedar) 22%, transparent);
+    color: var(--color-espresso);
     }
 }
 
 /* ==========================================================================
    Floor-plan signature — the drawing that draws itself, then lights up.
-   Used by the landing hero (M8) and, later, the property cards (T081).
+   Drawn on the landing page from two authored plans (M8) and on the dashboard
+   property cards from a property's real rooms or units (T081).
 
    Every rule's *base* state is the finished drawing; the keyframes only
    declare a `from`, so the browser interpolates back to the base style. That
@@ -160,6 +206,14 @@
     }
 
     .plan-envelope {
+        stroke-width: 7;
+        stroke-linejoin: miter;
+    }
+
+    /* A party wall carries envelope weight, because that is what it is: two
+       dwellings' outer walls sharing one line. Units do not connect, and the
+       drawing should say so before any label does. */
+    .plan-party {
         stroke-width: 7;
         stroke-linejoin: miter;
     }
@@ -282,22 +336,39 @@
 }
 
 /* ==========================================================================
-   Landing surface. Scoped to `.landing` so the app shells keep their own
-   chrome; these are the browser surfaces the palette would otherwise leave
-   at their defaults.
+   The dashboard's load moment (T081).
+
+   The house lights up. Each property card is a lit window and the grid comes on
+   left to right, top to bottom, with `--d` carrying its place in the order.
+   Authored the same way as every animation in this system: the keyframe
+   declares only a `from`, so the base style *is* the finished card, and the
+   reduced-motion override below needs nothing but `animation: none`.
+
+   It is spent once per page and only where a grid arrives at once — DESIGN.md's
+   Twice Rule applies to the moment, not to the technique, and a plan on a card
+   is a key plan (`quiet`), not a second performance of the landing hero's.
    ========================================================================== */
 @layer components {
-    .landing {
-        color-scheme: light;
-        scrollbar-color: color-mix(in oklab, var(--color-espresso) 28%, transparent)
-            var(--color-plaster);
+    .lights-on {
+        animation: lights-on 600ms cubic-bezier(0.33, 1, 0.68, 1) both;
+        animation-delay: calc(var(--d, 0) * 1ms);
     }
+}
 
-    .landing ::selection {
-        background: color-mix(in oklab, var(--color-cedar) 22%, transparent);
-        color: var(--color-espresso);
+@keyframes lights-on {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
     }
+}
 
+/* ==========================================================================
+   Landing surface. The selection colour, the scrollbar and the colour scheme
+   now belong to the whole document (see the base layer above); what remains
+   here is the focus ring the landing draws itself and the cedar-ground
+   inversions, which nothing else in the application has.
+   ========================================================================== */
+@layer components {
     .landing :focus-visible {
         outline: 2px solid var(--color-cedar);
         outline-offset: 3px;
@@ -330,7 +401,8 @@
     .plan-label,
     .plan-window-cut,
     .plan-key-ring,
-    .plan-key-text {
+    .plan-key-text,
+    .lights-on {
         animation: none !important;
     }
 }

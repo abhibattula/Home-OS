@@ -21,6 +21,14 @@ export interface PropertyFormState {
 
 export interface ManagedProperty extends Tables<"properties"> {
   member_count: number;
+  /** Requests that are neither completed nor cancelled. */
+  open_request_count: number;
+  /**
+   * What the property is divided into — room names in Home mode, unit names in
+   * Rental mode. The dashboard card's floor plan is drawn from this and nothing
+   * else, so an empty array draws an empty envelope rather than an invention.
+   */
+  part_names: string[];
 }
 
 function formText(formData: FormData, key: string): string | null {
@@ -148,9 +156,18 @@ export async function deleteProperty(formData: FormData): Promise<void> {
   redirect("/properties");
 }
 
+/** Anything still needing somebody to do something about it. */
+const LIVE_REQUEST_STATUSES = ["open", "assigned", "in_progress"] as const;
+
 /**
- * Properties where the caller is owner|manager, with member counts
- * (owner|manager can read the full member list under RLS).
+ * Properties where the caller is owner|manager, with everything the dashboard
+ * card draws: member count, live maintenance count, and the property's own
+ * rooms or units — which is what the card's floor plan is generated from.
+ *
+ * One round trip. The embedded filters narrow the counted rows rather than the
+ * properties (PostgREST filters an embedded resource in place), and every
+ * embed is still RLS-scoped: an owner|manager can read their own members,
+ * rooms, units and requests, and nobody else's.
  */
 export async function listManagedProperties(): Promise<ManagedProperty[]> {
   if (!isSupabaseConfigured()) return [];
@@ -172,15 +189,35 @@ export async function listManagedProperties(): Promise<ManagedProperty[]> {
 
   const { data, error } = await supabase
     .from("properties")
-    .select("*, property_members(count)")
+    .select(
+      "*, property_members(count), maintenance_requests(count), rooms(name), units(name)",
+    )
     .in("id", ids)
     .eq("property_members.status", "active")
+    .in("maintenance_requests.status", LIVE_REQUEST_STATUSES)
+    // Name order, so a property's plan is the same drawing on every render.
+    .order("name", { referencedTable: "rooms", ascending: true })
+    .order("name", { referencedTable: "units", ascending: true })
     .order("created_at", { ascending: true });
   if (error || !data) return [];
 
-  return data.map(({ property_members, ...property }) => ({
-    ...property,
-    member_count:
-      (property_members as unknown as Array<{ count: number }>)[0]?.count ?? 0,
-  }));
+  return data.map(
+    ({ property_members, maintenance_requests, rooms, units, ...property }) => {
+      const named = (rows: unknown): string[] =>
+        (rows as Array<{ name: string | null }> | null)
+          ?.map((row) => row.name)
+          .filter((name): name is string => Boolean(name)) ?? [];
+
+      return {
+        ...property,
+        member_count:
+          (property_members as unknown as Array<{ count: number }>)[0]?.count ??
+          0,
+        open_request_count:
+          (maintenance_requests as unknown as Array<{ count: number }>)[0]
+            ?.count ?? 0,
+        part_names: property.mode === "rental" ? named(units) : named(rooms),
+      };
+    },
+  );
 }

@@ -18,11 +18,6 @@
 import type { Metadata } from "next";
 
 import { DemoCta } from "@/components/features/marketing/DemoCta";
-import {
-  FloorPlan,
-  HOME_PLAN,
-  RENTAL_PLAN,
-} from "@/components/features/marketing/FloorPlan";
 import { LeaseCitation } from "@/components/features/marketing/LeaseCitation";
 import { MoneyCalendar } from "@/components/features/marketing/MoneyCalendar";
 import {
@@ -30,8 +25,10 @@ import {
   PlanSection,
   Provenance,
 } from "@/components/features/marketing/PlanSection";
+import { HOME_PLAN, RENTAL_PLAN } from "@/components/features/marketing/plans";
 import { RolesTable } from "@/components/features/marketing/RolesTable";
 import { TriageExample } from "@/components/features/marketing/TriageExample";
+import { FloorPlan } from "@/components/features/shared/FloorPlan";
 
 export const metadata: Metadata = {
   title: "HomeOS — One app for your home and rentals",

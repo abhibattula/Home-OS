@@ -7,6 +7,7 @@ import {
   SUPABASE_NOT_CONFIGURED_MESSAGE,
 } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { rateLimit } from "@/lib/utils/rate-limit";
 import { documentQuestion } from "@/lib/validators/document";
 
 /**
@@ -28,8 +29,22 @@ import { documentQuestion } from "@/lib/validators/document";
  *
  * A model failure is a 502 and changes nothing: the document, its summary and
  * its extraction are untouched, and the box can simply be asked again.
+ *
+ * A throttle (T087) sits behind the session guard — a spend guard, not a
+ * security control, since every question is a model call over a document's
+ * full text. It keys on `user.id`, which comes from the session and cannot be
+ * forged with a header, rather than on an IP; note that the window is the
+ * caller's, not the document's, so it is not a way to tell whether somebody
+ * else has been asking about the same file.
  */
 export const dynamic = "force-dynamic";
+
+/**
+ * Twenty questions in five minutes. Three suggestion chips and a handful of
+ * follow-ups is a normal visit; a script working through a document is not.
+ */
+const RATE_WINDOW_MS = 5 * 60 * 1000;
+const RATE_MAX = 20;
 
 export async function POST(
   request: NextRequest,
@@ -50,6 +65,25 @@ export async function POST(
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const throttle = rateLimit({
+    bucket: "ai:qa",
+    key: user.id,
+    windowMs: RATE_WINDOW_MS,
+    max: RATE_MAX,
+  });
+  if (throttle.limited) {
+    return NextResponse.json(
+      {
+        error:
+          "That is a lot of questions in a short time. Give it a minute and ask again.",
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(throttle.retryAfterSeconds) },
+      },
+    );
   }
 
   let body: unknown;

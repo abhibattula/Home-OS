@@ -13,6 +13,7 @@ import {
   resolvePostAuthDestination,
 } from "@/lib/db/memberships";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { callerIp, rateLimit } from "@/lib/utils/rate-limit";
 
 /**
  * POST /api/demo/login — public (contracts/api-routes.md §POST /api/demo/login).
@@ -39,42 +40,22 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
  */
 export const runtime = "nodejs";
 
-/** Per-IP throttle. Generous for a demo, mean enough to stop a script. */
+/**
+ * Per-IP throttle. Generous for a demo, mean enough to stop a script.
+ *
+ * The window itself lives in lib/utils/rate-limit.ts, which is candid about
+ * being in-memory and therefore per-instance: on serverless this throttles a
+ * burst from one warm instance, not a distributed one. Said out loud rather
+ * than dressed up, the thing being protected here is a shared account whose
+ * password is printed on the login page, so the honest job is to keep a
+ * runaway loop from hammering Supabase Auth — and Auth has its own sign-in
+ * rate limit behind us.
+ *
+ * This is also the one route in the set that has to key on an IP, because it
+ * runs before anybody is signed in and there is no user id to key on yet.
+ */
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_ATTEMPTS = 12;
-
-/**
- * In-memory, therefore per-instance and best-effort — on serverless this
- * throttles a burst from one warm instance, not a distributed one. Said out
- * loud rather than dressed up: the thing being protected is a shared account
- * whose password is printed on the login page, so the honest job here is to
- * keep a runaway loop from hammering Supabase Auth, and Auth has its own
- * sign-in rate limit behind us.
- */
-const attempts = new Map<string, number[]>();
-
-function rateLimited(ip: string, now: number): boolean {
-  const recent = (attempts.get(ip) ?? []).filter(
-    (stamp) => now - stamp < WINDOW_MS,
-  );
-  recent.push(now);
-  attempts.set(ip, recent);
-
-  // Opportunistic sweep so a long-lived instance does not accumulate IPs.
-  if (attempts.size > 500) {
-    for (const [key, stamps] of attempts) {
-      if (stamps.every((stamp) => now - stamp >= WINDOW_MS)) attempts.delete(key);
-    }
-  }
-
-  return recent.length > MAX_ATTEMPTS;
-}
-
-function callerIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return request.headers.get("x-real-ip") ?? "unknown";
-}
 
 function backToLogin(request: NextRequest, message: string): NextResponse {
   const url = new URL("/login", request.url);
@@ -119,7 +100,13 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (rateLimited(callerIp(request), Date.now())) {
+  const throttle = rateLimit({
+    bucket: "demo:login",
+    key: callerIp(request),
+    windowMs: WINDOW_MS,
+    max: MAX_ATTEMPTS,
+  });
+  if (throttle.limited) {
     return backToLogin(
       request,
       "That is a lot of demo sign-ins from one place. Give it a few minutes and try again.",

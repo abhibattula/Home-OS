@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="HomeOS">
+  <title>HomeOS</title>
+  <rect width="100" height="100" fill="#faf7f1" />
+  <g fill="#2f5d50">
+    <rect x="8" y="8" width="84" height="7.56" />
+    <rect x="8" y="84.44" width="84" height="7.56" />
+    <rect x="8" y="15.56" width="7.56" height="68.88" />
+    <rect x="84.44" y="15.56" width="7.56" height="68.88" />
+    <rect x="15.56" y="53.696" width="19.32" height="4.368" />
+    <rect x="53.36" y="53.696" width="31.08" height="4.368" />
+    <rect x="57.896" y="15.56" width="4.368" height="38.136" />
+    <rect x="34.88" y="54.62" width="18.48" height="2.52" />
+  </g>
+</svg>

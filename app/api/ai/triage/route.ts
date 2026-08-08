@@ -6,6 +6,7 @@ import {
   SUPABASE_NOT_CONFIGURED_MESSAGE,
 } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import { rateLimit } from "@/lib/utils/rate-limit";
 import { triageRequestBody } from "@/lib/validators/maintenance";
 
 /**
@@ -32,11 +33,24 @@ import { triageRequestBody } from "@/lib/validators/maintenance";
  *      and the answer is 409 rather than an overwrite.
  *
  * The whole thing runs on fixtures under `AI_MOCK=1`, keys or no keys.
+ *
+ * A throttle (T087) sits behind the session guard. It protects spend, not
+ * data — a triage sends photos to a vision model, so a retry loop is the
+ * expensive failure mode here — and it keys on `user.id` rather than an IP,
+ * because the id comes from the session and cannot be forged with a header.
  */
 export const dynamic = "force-dynamic";
 
 /** A triage is one short model call; the default budget is ample. */
 export const maxDuration = 30;
+
+/**
+ * Twelve reads in five minutes. Triage is normally fired once per submitted
+ * request and otherwise only by the "read it again" button, so a person will
+ * never see this; a loop retrying a 502 will.
+ */
+const RATE_WINDOW_MS = 5 * 60 * 1000;
+const RATE_MAX = 12;
 
 export async function POST(request: NextRequest) {
   if (!isSupabaseConfigured()) {
@@ -52,6 +66,25 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const throttle = rateLimit({
+    bucket: "ai:triage",
+    key: user.id,
+    windowMs: RATE_WINDOW_MS,
+    max: RATE_MAX,
+  });
+  if (throttle.limited) {
+    return NextResponse.json(
+      {
+        error:
+          "That is a lot of AI reads in a short time. Give it a minute and try again — the request itself is unchanged.",
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(throttle.retryAfterSeconds) },
+      },
+    );
   }
 
   let body: unknown;

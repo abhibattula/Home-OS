@@ -3,20 +3,21 @@
  * Invitation + member-management server actions (T023, FR-003/FR-005).
  *
  * Creation/revocation/member management run through the caller's RLS-scoped
- * client (owner|manager policies). Acceptance alone uses the admin client
- * via acceptInvitationCore — the invitee has no membership yet (sanctioned
- * use, Constitution P1).
+ * client (owner|manager policies). Acceptance alone needs the admin client —
+ * the invitee has no membership yet — and reaches it through
+ * `acceptInvitationByToken`, which lives in lib/db/invitation-accept.ts.
+ * That module is the invitation path's single admin-client import site, so
+ * this file has none (sanctioned use, Constitution P1).
  */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { acceptInvitationCore } from "@/lib/db/invitation-accept";
+import { acceptInvitationByToken } from "@/lib/db/invitation-accept";
 import {
   listPropertyMembers,
   type PropertyMemberWithProfile,
 } from "@/lib/db/members";
 import { sendInviteEmail } from "@/lib/email/invite";
-import { createAdminClient } from "@/lib/supabase/admin";
 import {
   getSiteUrl,
   isSupabaseAdminConfigured,
@@ -200,7 +201,8 @@ export async function listMembers(
   return listPropertyMembers(supabase, propertyId);
 }
 
-/** Accept an invitation (invite page form). Admin client — sanctioned use. */
+/** Accept an invitation (invite page form). Admin client — sanctioned use,
+ * reached through lib/db/invitation-accept.ts rather than imported here. */
 export async function acceptInvitation(formData: FormData): Promise<void> {
   const token = String(formData.get("token") ?? "");
   const invitePath = `/invite/${token}`;
@@ -217,7 +219,7 @@ export async function acceptInvitation(formData: FormData): Promise<void> {
     redirect(`/login?next=${encodeURIComponent(invitePath)}`);
   }
 
-  const result = await acceptInvitationCore(createAdminClient(), token, user.id);
+  const result = await acceptInvitationByToken(token, user.id);
   if (!result.ok) {
     redirect(`${invitePath}?state=${result.reason}`);
   }

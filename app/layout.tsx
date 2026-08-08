@@ -24,6 +24,13 @@ export const metadata: Metadata = {
   // (T063). The manifest at app/manifest.ts says the same thing for everyone
   // else; older Safari only reads the meta tag.
   appleWebApp: { capable: true, title: "HomeOS" },
+  // `app/icon.svg` is picked up by Next's file convention; a PNG in `public/`
+  // is not, so iOS needs this apple-touch-icon or it falls back to a
+  // screenshot of the page when you add HomeOS to the home screen.
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "any" }],
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({

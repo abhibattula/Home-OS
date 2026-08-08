@@ -10,6 +10,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ContractorDialog } from "@/components/features/contractors/ContractorDialog";
 import { PushToggle } from "@/components/features/settings/PushToggle";
 import { ConfirmDeleteDialog } from "@/components/features/shared/ConfirmDeleteDialog";
+import { InstallPrompt } from "@/components/layout/InstallPrompt";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,8 +24,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 /**
- * Account settings (T037, extended for T063): your profile, notifications on
- * this device, and the contractor phonebook.
+ * Account settings (T037, extended for T063 and T082): your profile,
+ * notifications on this device, installing HomeOS on this device, and the
+ * contractor phonebook.
  *
  * Contractors are personal, not per-property — every policy on the table is
  * `owner_id = auth.uid()`, so this list follows you across every property you
@@ -164,6 +166,13 @@ export default async function SettingsPage({
           <PushToggle vapidPublicKey={pushPublicKey()} />
         </CardContent>
       </Card>
+
+      {/* Sits beside Notifications because on iPhone the two are the same
+          question: Safari only pushes to an installed app. The card draws
+          itself only when there is something to install — already installed,
+          or a browser that has no install to offer, and it renders nothing
+          rather than an empty panel. */}
+      <InstallPrompt variant="section" />
 
       <Card>
         <CardHeader>

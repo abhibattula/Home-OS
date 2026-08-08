@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:rls": "vitest run tests/rls",
     "e2e": "playwright test",
+    "icons": "node scripts/generate-icons.mjs",
     "fixtures": "node supabase/seed/fixtures/generate-fixtures.mjs",
     "seed:demo": "node --import ./supabase/seed/register.mjs --env-file-if-exists=.env --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON supabase/seed/run-seed.ts"
   },

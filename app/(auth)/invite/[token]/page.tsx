@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { MailQuestion, ShieldCheck } from "lucide-react";
 
-import { isInvitationExpired } from "@/lib/db/invitation-accept";
+import {
+  getInvitationForToken,
+  isInvitationExpired,
+} from "@/lib/db/invitation-accept";
 import { acceptInvitation } from "@/lib/db/invitations";
-import { createAdminClient } from "@/lib/supabase/admin";
 import {
   isSupabaseAdminConfigured,
   SUPABASE_NOT_CONFIGURED_MESSAGE,
@@ -25,9 +27,11 @@ import {
 /**
  * Invitation landing + accept (T023, FR-003).
  *
- * Token lookup uses the ADMIN client — the invitee has no membership yet, so
- * the RLS client would (correctly) see nothing. This page and the accept
- * action are the sanctioned "invitation acceptance" admin use.
+ * Token lookup needs privilege — the invitee has no membership yet, so their
+ * RLS client would (correctly) see nothing — but this page does not hold it.
+ * `getInvitationForToken` does, inside lib/db/invitation-accept.ts, and hands
+ * back only the handful of fields rendered below; the service-role client is
+ * never constructed in an unauthenticated route (T087, Constitution P1).
  */
 
 function StatusCard({
@@ -77,14 +81,9 @@ export default async function InvitePage({
     );
   }
 
-  const admin = createAdminClient();
-  const { data: invitation } = await admin
-    .from("invitations")
-    .select("*, property:properties(id, name)")
-    .eq("token", token)
-    .maybeSingle();
+  const invitation = await getInvitationForToken(token);
 
-  if (!invitation || !invitation.property || state === "not_found") {
+  if (!invitation || state === "not_found") {
     return (
       <StatusCard
         title="Invitation not found"
@@ -140,17 +139,9 @@ export default async function InvitePage({
   }
 
   // Best available "invited by": the property's owner (invitations don't
-  // record the individual inviter in the MVP schema).
-  const { data: ownerMember } = await admin
-    .from("property_members")
-    .select("profile:profiles!user_id(full_name, email)")
-    .eq("property_id", invitation.property.id)
-    .eq("role", "owner")
-    .eq("status", "active")
-    .limit(1)
-    .maybeSingle();
-  const ownerName =
-    ownerMember?.profile?.full_name ?? ownerMember?.profile?.email ?? null;
+  // record the individual inviter in the MVP schema), resolved alongside the
+  // token lookup.
+  const ownerName = invitation.invitedByName;
 
   const invitePath = `/invite/${token}`;
   const signedInEmail = user?.email ?? null;

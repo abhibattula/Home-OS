@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { AppSidebar } from "@/components/layout/AppSidebar";
 import { BottomTabBar } from "@/components/layout/BottomTabBar";
 import { DemoBanner } from "@/components/layout/DemoBanner";
+import { InstallPrompt } from "@/components/layout/InstallPrompt";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 import { UserMenu } from "@/components/layout/UserMenu";
 
@@ -123,6 +124,7 @@ export default async function DashboardLayout({
         </header>
 
         <main className="mx-auto w-full max-w-6xl px-4 py-6 pb-24 md:px-8 md:py-8">
+          <InstallPrompt />
           {children}
         </main>
       </div>

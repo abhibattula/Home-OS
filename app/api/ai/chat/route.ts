@@ -16,6 +16,7 @@ import {
 } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import { todayIso } from "@/lib/utils/dates";
+import { rateLimit } from "@/lib/utils/rate-limit";
 import { uuid } from "@/lib/validators/common";
 
 /**
@@ -48,6 +49,13 @@ import { uuid } from "@/lib/validators/common";
  *      `onFinish`, after the stream has been delivered; a failure there is
  *      logged and swallowed rather than costing the user the reply they are
  *      already reading.
+ *
+ * There is also a throttle (T087), and it is a spend guard rather than a
+ * security control: every turn here is a model call and up to eight tool
+ * steps, so a stuck client retrying in a loop is the one realistic way this
+ * route costs real money. It keys on `user.id` rather than an IP — the id
+ * comes from the session, cannot be forged with a header, and is already in
+ * hand by the time the check runs.
  */
 export const dynamic = "force-dynamic";
 
@@ -69,6 +77,14 @@ const chatBody = z.object({
   threadId: uuid,
   messages: z.array(z.unknown()).min(1).max(200),
 });
+
+/**
+ * Twenty turns in five minutes. A real conversation — questions, an approval,
+ * a follow-up — sits well under it; a client stuck in a resend loop hits it
+ * within seconds.
+ */
+const RATE_WINDOW_MS = 5 * 60 * 1000;
+const RATE_MAX = 20;
 
 /** The first thing the user said, used to name a brand-new thread. */
 function firstUserText(messages: unknown[]): string {
@@ -105,6 +121,25 @@ export async function POST(request: NextRequest) {
   } = await supabase.auth.getUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const throttle = rateLimit({
+    bucket: "ai:chat",
+    key: user.id,
+    windowMs: RATE_WINDOW_MS,
+    max: RATE_MAX,
+  });
+  if (throttle.limited) {
+    return NextResponse.json(
+      {
+        error:
+          "That is a lot of questions in a short time. Give it a minute and ask again.",
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(throttle.retryAfterSeconds) },
+      },
+    );
   }
 
   let body: unknown;
