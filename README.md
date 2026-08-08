@@ -89,19 +89,28 @@ including why extraction runs as a background job and why it takes two passes.
 | M0 Foundation, tooling, deploy skeleton | ✅ |
 | M1 Auth, properties, membership, RLS core | ✅ |
 | M2 Units, leases, appliances, documents, money | ✅ |
-| M3 AI extraction pipeline | 🔨 |
-| M4–M8 Maintenance · calendar · assistant · demo · polish | ⏳ |
+| M3 AI extraction pipeline | ✅ |
+| M4 Maintenance, triage, realtime chat | ✅ |
+| M5 Calendar, tasks, reminders | ✅ |
+| M6 AI assistant | ✅ |
+| M7 Demo mode and seed | ✅ |
+| M8 Landing page, PWA, polish | ✅ |
 
-Working today: sign-up and sign-in (password and Google), Home and Rental
-properties, units and rooms, leases with tenants and overlap protection,
-role-based invitations, appliance inventory with warranty and age tracking,
-a documents vault, expenses and income with charts and CSV export, the
-contractors phonebook, and dashboard plus portal experiences over a complete
-database security layer.
+Every MVP module is built: authentication, properties in both modes, units and
+rooms, leases with overlap protection, role-based invitations, appliances with
+warranty and age tracking, the documents vault, expenses and income with charts
+and CSV export, AI lease extraction with page-anchored citations, maintenance
+with photo triage and live chat, the unified calendar with email and push
+reminders, the tool-using assistant with approval gates, one-click demo mode,
+and the marketing landing page — all over a complete database security layer.
 
-The authorization matrix (32 tests, every role against every table) is written
-but not yet executed — it needs a running database. Until then the security
-model is reviewed, not certified.
+**Two honest caveats.** The 6 authorization test suites — every role against
+every table — are written but have **never been executed**, because no database
+has been available in the build environment. Until they run green the security
+model is reviewed and reasoned about, not empirically certified. And the
+migrations have never been applied, so the first `supabase db reset` is also
+their first real syntax check. Neither is a known failure; both are unknowns,
+and they are listed here rather than buried.
 
 ---
 

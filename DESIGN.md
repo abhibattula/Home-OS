@@ -184,6 +184,7 @@ Four pigments and their transparencies do all the work: a warm off-white ground,
 - **Body** (400, `0.9–0.95rem`, 1.6): Table cells, plate contents, list items.
 - **Caption** (400, `0.78–0.85rem`): Provenance lines, plate detail lines, footer notes. Always at the muted floor.
 - **Label** (500, `0.7–0.8rem`, uppercase, tracking `0.06em`–`0.14em`; `0.24em` for the vertical rail): Title-block fields, pips, plate section markers, footer column heads, rail room names.
+  Bottom-tab labels sit at the bottom of this step (`0.75rem`), beneath their icon.
 
 **Drawing lettering is its own scale, measured in plan units.** These three
 steps are set inside a `FloorPlan`'s 600-unit viewBox, so they are proportions of

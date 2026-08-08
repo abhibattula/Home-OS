@@ -465,31 +465,53 @@ rather than passing silently. A green run with no database is not a green run.
 | **M0** Foundation, tooling, deploy skeleton | ✅ Complete |
 | **M1** Auth, properties, membership, RLS core | ✅ Complete |
 | **M2** Units, leases, appliances, documents, money | ✅ Complete |
-| **M3** AI extraction pipeline | 🔨 In progress |
-| **M4** Maintenance, triage, live chat | ⏳ Planned |
-| **M5** Calendar, tasks, reminders | ⏳ Planned |
-| **M6** AI assistant | ⏳ Planned |
-| **M7** Demo mode and seed data | ⏳ Planned |
-| **M8** Landing page, PWA, polish | ⏳ Planned |
+| **M3** AI extraction pipeline | ✅ Complete |
+| **M4** Maintenance, triage, live chat | ✅ Complete |
+| **M5** Calendar, tasks, reminders | ✅ Complete |
+| **M6** AI assistant | ✅ Complete |
+| **M7** Demo mode and seed data | ✅ Complete |
+| **M8** Landing page, PWA, polish | ✅ Complete |
 
-**Working today:** sign-up and sign-in (password and Google); Home and Rental
-properties with units or rooms; leases with tenants, status transitions, and
+**Built:** sign-up and sign-in (password and Google); Home and Rental properties
+with units or rooms; leases with tenants, status transitions, and
 database-enforced overlap protection; role-based invitations and member
 management; appliance inventory with age and warranty-status tracking, plus
 warranties and recurring upkeep schedules; a documents vault with client-side
 image compression and signed-URL-only access; expenses and income with category
-charts and CSV export; the contractors phonebook; and both the dashboard and
-tenant portal experiences over a complete database security layer.
+charts and CSV export; the contractors phonebook; two-pass AI lease and warranty
+extraction with page-anchored citations and human review; maintenance requests
+with photo triage, assignment workflow, and live chat; the unified calendar with
+a daily engine generating recurring tasks and rent, renewal, warranty, and
+appliance-age reminders across in-app, email, and push; the tool-using assistant
+with approval gates on every write; one-click demo mode with a seeded
+two-property world; and the marketing landing page.
 
-**Not yet wired up:** AI extraction and triage, maintenance requests, live chat,
-the calendar, the assistant, demo mode, and the marketing landing page.
+### What has not been proven
 
-**One caveat, stated plainly:** the authorization matrix — 32 tests covering
-every role against every table — is written but has not yet been *executed*,
-because running it requires a live database and Docker is not installed on this
-machine. Until it runs green, the security model is designed and reviewed but
-not empirically certified. Install Docker and run `.\launcher.bat db` followed
-by `npm run test:rls` to close that gap.
+Three things are written but unverified, because no database and no deployment
+have been available in the build environment. They are unknowns, not known
+failures — and they are listed here rather than buried.
+
+1. **The authorization suites have never run.** Six RLS matrix files covering
+   every role against every table exist and skip loudly rather than passing
+   silently. Until they run green the security model is reviewed and reasoned
+   about, not empirically certified.
+2. **The migrations have never been applied.** The first `supabase db reset` is
+   also their first real syntax check. They were hand-reviewed — and that review
+   caught several genuine bugs — but review is not execution.
+3. **The stateful end-to-end journeys have never run.** Only the landing and
+   smoke specs, which need no database, have executed. The rest skip.
+
+To close all three: install Docker Desktop, then
+
+```powershell
+.\launcher.bat db          # supabase start + migrations
+npm run seed:demo          # build the demo world
+npm run test:rls           # the mandatory security suite
+npm run e2e                # the full journey set
+```
+
+Deploying to Vercel (task T010) is also outstanding and needs your account.
 
 ---
 

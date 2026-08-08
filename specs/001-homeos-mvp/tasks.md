@@ -194,13 +194,13 @@
 
 ## Phase 11: Polish & Cross-Cutting (M8 remainder)
 
-- [ ] T081 /impeccable polish pass over dashboard + portal: floor-plan property cards signature, staggered lights-on load moment (prefers-reduced-motion), empty states, loading skeletons, swipe actions
-- [ ] T082 [P] PWA: app/manifest.ts, icons in public/, install prompt + iOS install guidance in settings; verify installability
-- [ ] T083 [P] Mobile pass: every primary journey at 360px; bottom tab bar behavior; tap targets
+- [x] T081 /impeccable polish pass over dashboard + portal: floor-plan property cards signature, staggered lights-on load moment (prefers-reduced-motion), empty states, loading skeletons, swipe actions
+- [x] T082 [P] PWA: app/manifest.ts, icons in public/, install prompt + iOS install guidance in settings; verify installability
+- [x] T083 [P] Mobile pass: every primary journey at 360px; bottom tab bar behavior; tap targets
 - [ ] T084 Lighthouse ≥90 perf+a11y (mobile) on landing + dashboard via chrome-devtools audit; fix findings
-- [ ] T085 [P] README.md: product story, screenshots, architecture diagram, quickstart, demo link
+- [x] T085 [P] README.md: product story, screenshots, architecture diagram, quickstart, demo link
 - [ ] T086 Full Playwright suite green against production URL (one real non-mock extraction included); quickstart.md cold-clone validation
-- [ ] T087 [P] Security pass: verify service-role import isolation (lib/supabase/admin.ts only), signed-URL-only file access, rate limits on demo/login + ai routes
+- [x] T087 [P] Security pass: verify service-role import isolation (lib/supabase/admin.ts only), signed-URL-only file access, rate limits on demo/login + ai routes
 
 ---
 

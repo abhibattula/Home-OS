@@ -26,7 +26,7 @@ export function BottomTabBar() {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] transition-colors",
+                "flex min-h-14 flex-col items-center justify-center gap-1 text-xs transition-colors",
                 active
                   ? "font-medium text-cedar"
                   : "text-muted-foreground hover:text-foreground",
