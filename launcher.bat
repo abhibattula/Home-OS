@@ -150,13 +150,15 @@ rem --------------------------------------------------------------- checks ---
 call :require_node || goto fail
 call :ensure_deps || goto fail
 echo.
-echo   [1/4] Lint
+echo   [1/5] Lint
 call npm run lint || goto fail
-echo   [2/4] Typecheck
+echo   [2/5] Typecheck
 call npm run typecheck || goto fail
-echo   [3/4] Unit tests
+echo   [3/5] Migration SQL parse
+call npm run check:sql || goto fail
+echo   [4/5] Unit tests
 call npm run test || goto fail
-echo   [4/4] Production build
+echo   [5/5] Production build
 call npm run build || goto fail
 echo.
 echo   All checks passed.

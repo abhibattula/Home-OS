@@ -496,9 +496,12 @@ failures — and they are listed here rather than buried.
    every role against every table exist and skip loudly rather than passing
    silently. Until they run green the security model is reviewed and reasoned
    about, not empirically certified.
-2. **The migrations have never been applied.** The first `supabase db reset` is
-   also their first real syntax check. They were hand-reviewed — and that review
-   caught several genuine bugs — but review is not execution.
+2. **The migrations have never been applied.** Their *syntax* is verified —
+   `npm run check:sql` parses all ten with PostgreSQL's own grammar compiled to
+   WebAssembly, and all 417 statements parse cleanly — but nothing has checked
+   that a referenced column exists, that a policy expresses the rule intended,
+   or that the files apply in order. They were also hand-reviewed, and that
+   review caught several genuine bugs. Neither parsing nor reading is running.
 3. **The stateful end-to-end journeys have never run.** Only the landing and
    smoke specs, which need no database, have executed. The rest skip.
 

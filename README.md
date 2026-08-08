@@ -123,6 +123,7 @@ and they are listed here rather than buried.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript, no emit |
 | `npm run test` | Unit tests |
+| `npm run check:sql` | Parse every migration with Postgres's own grammar — no database needed |
 | `npm run test:rls` | Authorization matrix — skips loudly without a database |
 | `npm run e2e` | Playwright journeys (AI mocked) |
 | `npm run seed:demo` | Build (or rebuild) the demo world — needs Node 22.18+/23.6+ |

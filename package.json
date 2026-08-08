@@ -12,6 +12,7 @@
     "test:rls": "vitest run tests/rls",
     "e2e": "playwright test",
     "icons": "node scripts/generate-icons.mjs",
+    "check:sql": "node scripts/check-sql.mjs",
     "fixtures": "node supabase/seed/fixtures/generate-fixtures.mjs",
     "seed:demo": "node --import ./supabase/seed/register.mjs --env-file-if-exists=.env --env-file-if-exists=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON supabase/seed/run-seed.ts"
   },
@@ -50,6 +51,7 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.3.0",
     "jsdom": "30.0.1",
+    "libpg-query": "^17.7.4",
     "pdf-lib": "1.17.1",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
